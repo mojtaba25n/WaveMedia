@@ -1,0 +1,2179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>داشبورد رؤية متميزة | Vision Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+<style>
+
+:root{
+  --bg:#07101f;--bg2:#0d1829;--card:#0f1f35;--card2:#132540;
+  --border:#1a2e4a;--accent:#0ea5e9;--accent2:#38bdf8;
+  --gold:#f59e0b;--gold2:#fbbf24;--green:#10b981;--green2:#34d399;
+  --red:#ef4444;--red2:#f87171;--orange:#f97316;--orange2:#fb923c;
+  --purple:#8b5cf6;--purple2:#a78bfa;--cyan:#06b6d4;--cyan2:#22d3ee;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#475569;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Cairo,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ── OVERLAY MODAL ── */
+.ov{position:fixed;inset:0;z-index:2000;background:rgba(7,16,31,.88);display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.ov.open{display:flex}
+.mb{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;width:560px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.6);animation:su .3s cubic-bezier(.16,1,.3,1)}
+.mb.wide{width:760px}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;padding-bottom:13px;border-bottom:1px solid var(--border)}
+.mh h3{font-size:16px;font-weight:800}
+.mc-btn{background:transparent;border:none;color:var(--text3);cursor:pointer;font-size:20px;padding:2px 7px;border-radius:6px;transition:.2s}
+.mc-btn:hover{background:rgba(239,68,68,.15);color:var(--red2)}
+
+/* ── LOGIN ── */
+#ls{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 30% 20%,#0a1c35,#07101f)}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none}
+.o1{width:500px;height:500px;background:rgba(14,165,233,.07);top:-80px;right:-80px;animation:orb 8s ease-in-out infinite}
+.o2{width:300px;height:300px;background:rgba(245,158,11,.05);bottom:-40px;left:-40px;animation:orb 10s ease-in-out infinite reverse}
+@keyframes orb{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes su{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.lbox{position:relative;z-index:1;width:440px;background:var(--card);border:1px solid var(--border);border-radius:22px;padding:42px 38px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 28px rgba(14,165,233,.15);animation:su .5s cubic-bezier(.16,1,.3,1)}
+.llogo{text-align:center;margin-bottom:26px}
+.llogo img{width:68px;height:68px;object-fit:contain;background:#fff;border-radius:16px;padding:4px;margin-bottom:11px}
+.llogo h1{font-size:20px;font-weight:900;background:linear-gradient(135deg,#38bdf8,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.llogo p{color:var(--text3);font-size:12px;margin-top:2px}
+.fg{margin-bottom:13px}
+.fg label{display:block;font-size:11px;font-weight:700;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.if{width:100%;background:var(--bg2);border:1.5px solid var(--border);border-radius:10px;padding:10px 13px;color:var(--text);font-family:Cairo,sans-serif;font-size:14px;outline:none;transition:.2s;appearance:none}
+.if:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(14,165,233,.1)}
+.sw{position:relative}.sw::after{content:'▾';position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none}
+.pw-w{position:relative}.pw-w input{padding-left:38px}
+.eye{position:absolute;left:11px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px;transition:.2s}
+.eye:hover{color:var(--accent)}
+.rem{display:flex;align-items:center;gap:7px;margin-bottom:13px;font-size:12px;color:var(--text2);cursor:pointer}
+.rem input{width:14px;height:14px;accent-color:var(--accent);cursor:pointer}
+.lbtn{width:100%;padding:12px;background:linear-gradient(135deg,#0ea5e9,#0369a1);border:none;border-radius:10px;color:#fff;font-family:Cairo,sans-serif;font-size:14px;font-weight:800;cursor:pointer;transition:.2s}
+.lbtn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(14,165,233,.4)}
+.lerr{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);color:#fca5a5;padding:8px 12px;border-radius:8px;font-size:12px;margin-top:9px;display:none;text-align:center}
+.nph{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:8px;padding:8px 12px;font-size:11px;color:var(--gold2);display:none;text-align:center;margin-top:7px}
+
+/* ── APP ── */
+#app{display:none;flex-direction:column;min-height:100vh}
+header{background:var(--card);border-bottom:1px solid var(--border);height:60px;padding:0 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.hl{display:flex;align-items:center;gap:12px}
+.hlo{width:34px;height:34px;border-radius:9px;overflow:hidden;background:#fff;padding:2px}
+.hb{font-size:14px;font-weight:900}.hb span{color:var(--accent2)}
+.hd{font-size:10px;color:var(--text3);margin-top:1px}
+.hr-{display:flex;align-items:center;gap:8px}
+.sp{font-size:11px;padding:4px 10px;border-radius:20px;font-weight:700;display:flex;align-items:center;gap:5px}
+.sp-live{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.2);color:var(--green2)}
+.sp-off{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.2);color:var(--gold2)}
+.sp-err{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:var(--red2)}
+.ld{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pd 2s ease-in-out infinite}
+@keyframes pd{0%,100%{opacity:1}50%{opacity:.4}}
+.hbtn{height:32px;display:inline-flex;align-items:center;gap:5px;border-radius:8px;padding:0 11px;font-family:Cairo,sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:.2s;border:1px solid var(--border);background:var(--bg2);color:var(--text2)}
+.hbtn:hover{border-color:var(--accent);color:var(--accent)}
+.hbtn.g{background:linear-gradient(135deg,#10b981,#059669);border-color:transparent;color:#fff}
+.hbtn.g:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(16,185,129,.3)}
+.ub{display:flex;align-items:center;gap:7px;background:var(--bg2);border:1px solid var(--border);border-radius:28px;padding:3px 11px 3px 5px;cursor:pointer;transition:.2s}
+.ub:hover{border-color:var(--accent)}
+.uav{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;flex-shrink:0}
+.un{font-size:12px;font-weight:700}.ur{font-size:10px;color:var(--text3)}
+nav{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 24px;display:flex;gap:1px;overflow-x:auto}
+nav::-webkit-scrollbar{height:0}
+.nt{padding:11px 13px;color:var(--text3);font-size:12px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;transition:.2s;white-space:nowrap}
+.nt:hover{color:var(--text2)}.nt.active{color:var(--accent);border-bottom-color:var(--accent)}
+main{padding:20px 24px;flex:1}
+
+/* ── COMPONENTS ── */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.pt{font-size:19px;font-weight:900}.ps{color:var(--text3);font-size:12px;margin-top:2px}
+.wb{background:linear-gradient(135deg,#0d1f3c,#081525);border:1px solid rgba(14,165,233,.18);border-radius:13px;padding:18px 22px;margin-bottom:17px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:13px;flex-wrap:wrap}
+.wb::before{content:'';position:absolute;width:200px;height:200px;background:radial-gradient(circle,rgba(14,165,233,.1),transparent 70%);top:-60px;left:-60px}
+.wbt h2{font-size:17px;font-weight:900;margin-bottom:3px}.wbt h2 span{color:var(--gold2)}
+.wbt p{color:var(--text3);font-size:12px}
+.wbk{display:flex;gap:9px;flex-wrap:wrap}
+.wbk-i{background:rgba(14,165,233,.08);border:1px solid rgba(14,165,233,.15);border-radius:9px;padding:7px 12px;text-align:center;min-width:74px}
+.wbk-i .wv{font-size:18px;font-weight:900;color:var(--accent2)}.wbk-i .wl{font-size:9px;color:var(--text3);margin-top:1px}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:11px;margin-bottom:16px}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:15px;position:relative;overflow:hidden;transition:.2s}
+.sc:hover{transform:translateY(-2px);box-shadow:0 7px 22px rgba(0,0,0,.28)}
+.sc::after{content:'';position:absolute;width:70px;height:70px;border-radius:50%;top:-14px;right:-14px;opacity:.1}
+.sci{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:9px}
+.scl{color:var(--text3);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
+.scv{font-size:21px;font-weight:900;line-height:1}.scs{color:var(--text3);font-size:10px;margin-top:2px}
+.sc.bl::after{background:var(--accent)}.sc.bl .sci{background:rgba(14,165,233,.15)}.sc.bl .scv{color:var(--accent2)}
+.sc.gd::after{background:var(--gold)}.sc.gd .sci{background:rgba(245,158,11,.15)}.sc.gd .scv{color:var(--gold2)}
+.sc.gr::after{background:var(--green)}.sc.gr .sci{background:rgba(16,185,129,.15)}.sc.gr .scv{color:var(--green2)}
+.sc.pu::after{background:var(--purple)}.sc.pu .sci{background:rgba(139,92,246,.15)}.sc.pu .scv{color:var(--purple2)}
+.sc.rd::after{background:var(--red)}.sc.rd .sci{background:rgba(239,68,68,.15)}.sc.rd .scv{color:var(--red2)}
+.sc.cy::after{background:var(--cyan)}.sc.cy .sci{background:rgba(6,182,212,.15)}.sc.cy .scv{color:var(--cyan2)}
+.sc.or::after{background:var(--orange)}.sc.or .sci{background:rgba(249,115,22,.15)}.sc.or .scv{color:var(--orange2)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:15px;margin-bottom:13px}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.ct{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px}
+@media(max-width:900px){.g2,.g3{grid-template-columns:1fr}}
+.cc{position:relative;height:200px}.ccl{height:255px}
+.tw{overflow-x:auto;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead tr{background:var(--bg2)}
+th{padding:8px 11px;text-align:right;color:var(--text3);font-weight:700;font-size:10px;white-space:nowrap;border-bottom:1px solid var(--border);text-transform:uppercase}
+td{padding:8px 11px;border-bottom:1px solid rgba(26,46,74,.35);vertical-align:middle}
+tr:hover td{background:rgba(14,165,233,.03)}tr:last-child td{border-bottom:none}
+.b{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap}
+.b-gr{background:rgba(16,185,129,.12);color:#34d399}.b-bl{background:rgba(14,165,233,.12);color:#38bdf8}
+.b-or{background:rgba(249,115,22,.12);color:#fb923c}.b-rd{background:rgba(239,68,68,.12);color:#f87171}
+.b-pu{background:rgba(139,92,246,.12);color:#a78bfa}.b-gd{background:rgba(245,158,11,.12);color:#fbbf24}
+.krow{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(26,46,74,.35)}
+.krow:last-child{border-bottom:none}
+.kl{font-size:12px;color:var(--text2)}.kv{font-size:13px;font-weight:800}
+.il{display:block;font-size:10px;font-weight:700;color:var(--text3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+.ifw{position:relative}.ifw input{padding-left:36px}.ifw .tg{position:absolute;left:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text3);cursor:pointer;font-size:13px}
+.sb{background:linear-gradient(135deg,#10b981,#059669);border:none;border-radius:8px;padding:8px 16px;color:#fff;font-family:Cairo,sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:.2s}
+.sb:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(16,185,129,.35)}
+.bb{background:linear-gradient(135deg,#0ea5e9,#0369a1);border:none;border-radius:8px;padding:8px 14px;color:#fff;font-family:Cairo,sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:.2s}
+.bb:hover{transform:translateY(-1px)}
+.rb{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:7px 13px;color:var(--red2);font-family:Cairo,sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:.2s}
+.rb:hover{background:rgba(239,68,68,.18)}
+.gh{background:transparent;border:1px solid var(--border);border-radius:8px;padding:7px 13px;color:var(--text2);font-family:Cairo,sans-serif;font-size:12px;cursor:pointer;transition:.2s}
+.gh:hover{border-color:var(--text2)}
+.sm{font-size:12px;display:none;margin-top:7px;padding:6px 11px;border-radius:7px}
+.sm-ok{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.2);color:var(--green2)}
+.sm-err{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:var(--red2)}
+.ds{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:13px;margin-bottom:11px}
+.dt{font-size:12px;font-weight:700;margin-bottom:11px;color:var(--accent2)}
+.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}
+.atabs{display:flex;gap:3px;margin-bottom:13px;background:var(--bg2);border-radius:9px;padding:4px;width:fit-content;flex-wrap:wrap}
+.fb{background:transparent;border:none;border-radius:6px;padding:6px 11px;color:var(--text3);font-family:Cairo,sans-serif;font-size:12px;cursor:pointer;transition:.2s;font-weight:600}
+.fb:hover{color:var(--text2)}.fb.active{background:rgba(14,165,233,.12);color:var(--accent)}
+.utag{font-size:10px;color:var(--green2);background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.15);border-radius:20px;padding:2px 8px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:9px 20px;border-radius:28px;font-size:13px;font-weight:700;z-index:9999;display:none;box-shadow:0 7px 22px rgba(0,0,0,.3)}
+.t-ok{background:rgba(16,185,129,.92);color:#fff}.t-err{background:rgba(239,68,68,.9);color:#fff}
+/* Progress bar */
+.pb-wrap{background:var(--bg2);border-radius:4px;height:5px;width:80px;display:inline-block;vertical-align:middle}
+.pb-fill{height:100%;border-radius:4px;background:var(--accent);transition:width .3s}
+/* Search/filter */
+.srch{background:var(--bg2);border:1.5px solid var(--border);border-radius:8px;padding:7px 12px;color:var(--text);font-family:Cairo,sans-serif;font-size:12px;outline:none;transition:.2s;min-width:220px}
+.srch:focus{border-color:var(--accent)}
+.ebtn{background:none;border:none;cursor:pointer;font-size:12px;padding:1px 4px;border-radius:4px;opacity:.4;transition:.15s;vertical-align:middle}
+.ebtn:hover{opacity:1;background:rgba(14,165,233,.15)}
+.edit-inp{background:var(--card2);border:1.5px solid var(--accent);border-radius:5px;padding:3px 7px;color:var(--text);font-family:Cairo,sans-serif;font-size:12px;outline:none;width:100%;min-width:60px;box-sizing:border-box}
+.edit-sel{background:var(--card2);border:1.5px solid var(--accent);border-radius:5px;padding:3px 5px;color:var(--text);font-family:Cairo,sans-serif;font-size:11px;outline:none}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* ── LANGUAGE TOGGLE ── */
+.lang-btn{height:28px;padding:0 10px;border-radius:20px;border:1px solid var(--border);background:var(--bg2);color:var(--text2);font-family:Cairo,sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:.2s;display:flex;align-items:center;gap:4px}
+.lang-btn:hover{border-color:var(--accent);color:var(--accent)}
+.lang-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ── PRINT ── */
+@media print{
+  header,nav,.hbtn,.ub,.sp,button:not(.print-ok),.modal-overlay{display:none!important}
+  body{background:#fff!important;color:#000!important}
+  .card,.sc{border:1px solid #ddd!important;background:#fff!important;break-inside:avoid}
+  main{padding:10px!important}
+  .scv,.kv{color:#000!important}
+  .b{border:1px solid #aaa!important;color:#000!important;background:#f5f5f5!important}
+}
+.print-header{display:none}
+@media print{.print-header{display:block;text-align:center;margin-bottom:20px;border-bottom:2px solid #000;padding-bottom:10px}}
+
+/* ── HR WORKFORCE DETAIL ── */
+.wf-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:12px;font-size:10px;font-weight:700;margin:1px}
+.wf-kaf{background:rgba(16,185,129,.12);color:var(--green2)}
+.wf-out{background:rgba(249,115,22,.12);color:var(--orange2)}
+.nat-bar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:6px}
+.nat-seg{height:100%;transition:width .3s}
+
+/* ── FINANCE COLLECTION ── */
+.fin-stat{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.fin-stat-card{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center}
+.fin-stat-card .val{font-size:18px;font-weight:900}
+.fin-stat-card .lbl{font-size:10px;color:var(--text3);margin-top:2px}
+
+/* ── SAFETY CERTS ── */
+.cert-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.cert-card{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center}
+.cert-pct{font-size:22px;font-weight:900;color:var(--accent2)}
+.cert-lbl{font-size:10px;color:var(--text3);margin-top:2px}
+
+/* ── EXCEL EXPORT MODAL ── */
+.export-opt{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:.2s;margin-bottom:8px}
+.export-opt:hover{border-color:var(--accent);background:rgba(14,165,233,.05)}
+.export-opt .ico{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.export-opt .title{font-size:13px;font-weight:700}
+.export-opt .sub{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* ── USER PROFILE ── */
+.user-profile{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px;display:flex;align-items:center;gap:12px}
+.user-avatar-lg{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;flex-shrink:0}
+.user-info-edit input{background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:5px 10px;color:var(--text);font-family:Cairo,sans-serif;font-size:13px;outline:none;width:100%;margin-top:4px}
+.user-info-edit input:focus{border-color:var(--accent)}
+
+/* ── SALES TARGET GAUGE ── */
+.gauge-wrap{position:relative;width:120px;height:65px;overflow:hidden;margin:0 auto}
+.gauge-bg{fill:none;stroke:var(--border);stroke-width:12}
+.gauge-fill{fill:none;stroke-width:12;stroke-linecap:round;transition:stroke-dasharray .6s}
+.gauge-text{text-anchor:middle;font-family:Cairo,sans-serif;font-weight:900;fill:var(--text)}
+
+/* ── ENGLISH NUMBERS ── */
+body{font-variant-numeric:lining-nums}
+.num{font-family:'Roboto Mono',monospace,'Cairo';direction:ltr;display:inline-block}
+
+</style>
+</head>
+<body>
+<!-- FORGOT PASSWORD MODAL -->
+<div id="forgotModal" class="ov">
+  <div class="mb" style="max-width:400px">
+    <div class="mh"><h3>🔑 استعادة كلمة المرور</h3><button class="mc-btn" onclick="closeForgotPw()">×</button></div>
+    <p style="font-size:13px;color:var(--text3);margin-bottom:16px">أدخل بريدك الإلكتروني المسجل لإرسال رابط الاستعادة</p>
+    <div class="fg"><label class="il">البريد الإلكتروني</label>
+      <input type="email" id="forgotEmail" class="if" placeholder="example@company.com">
+    </div>
+    <button class="sb" style="width:100%" onclick="sendPasswordReset(document.getElementById('forgotEmail').value)">📧 إرسال رابط الاستعادة</button>
+  </div>
+</div>
+
+<!-- USER PROFILE MODAL -->
+<div id="profileModal" class="ov">
+  <div class="mb">
+    <div class="mh"><h3>👤 إعدادات الملف الشخصي</h3><button class="mc-btn" onclick="document.getElementById('profileModal').classList.remove('open')">×</button></div>
+    <div id="profileContent"></div>
+    <div style="margin-top:14px"><button class="sb" onclick="saveUserProfile()">💾 حفظ</button></div>
+  </div>
+</div>
+
+<!-- PRINT HEADER (hidden until print) -->
+<div class="print-header"></div>
+
+<div id="toast" class="toast"></div>
+
+<!-- PW MODAL -->
+<div id="pwMod" class="ov">
+  <div class="mb">
+    <div class="mh"><h3 id="pwMT">🔑 تغيير كلمة المرور</h3><button class="mc-btn" id="pwMC" onclick="closePwMod()">×</button></div>
+    <p id="pwMD" style="font-size:13px;color:var(--text3);margin-bottom:16px"></p>
+    <div class="fg"><label class="il">كلمة المرور الجديدة</label>
+      <div class="ifw"><input type="password" id="pw1" class="if" placeholder="6 أحرف+" oninput="pwStr(this.value,'pwBar')">
+      <button class="tg" onclick="tgPw('pw1',this)">👁️</button></div>
+      <div id="pwBar" style="height:3px;border-radius:2px;background:var(--border);margin-top:4px;transition:all .3s"></div>
+    </div>
+    <div class="fg"><label class="il">تأكيد كلمة المرور</label>
+      <div class="ifw"><input type="password" id="pw2" class="if" placeholder="أعد الكتابة...">
+      <button class="tg" onclick="tgPw('pw2',this)">👁️</button></div>
+    </div>
+    <div id="pwMsg" class="sm" style="margin-bottom:9px"></div>
+    <div style="display:flex;gap:9px">
+      <button class="sb" style="flex:1" onclick="savePw()">💾 حفظ كلمة المرور</button>
+      <button class="gh" id="pwMCB" onclick="closePwMod()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROJECT MODAL (Add/Edit) -->
+<div id="projMod" class="ov">
+  <div class="mb wide">
+    <div class="mh"><h3 id="projMT">➕ إضافة مشروع جديد</h3><button class="mc-btn" onclick="closeProjMod()">×</button></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px">
+      <div><label class="il">اسم المشروع *</label><input class="if" id="pm-name" placeholder="اسم المشروع..."></div>
+      <div><label class="il">اسم العميل *</label><input class="if" id="pm-client" placeholder="اسم العميل..."></div>
+      <div><label class="il">مدير المشروع</label><input class="if" id="pm-manager" placeholder="المدير المسؤول..."></div>
+      <div><label class="il">قيمة المشروع (ر.س) *</label><input class="if" id="pm-value" type="number" placeholder="0"></div>
+      <div><label class="il">التكلفة الفعلية (ر.س)</label><input class="if" id="pm-cost" type="number" placeholder="0"></div>
+      <div><label class="il">حالة المشروع *</label>
+        <div class="sw"><select class="if" id="pm-status">
+          <option value="قيد التنفيذ">قيد التنفيذ</option>
+          <option value="متأخر">متأخر</option>
+          <option value="في خطر">في خطر</option>
+          <option value="مكتمل">مكتمل</option>
+          <option value="تحت الإجراء">تحت الإجراء</option>
+        </select></div>
+      </div>
+      <div><label class="il">درجة المخاطر</label>
+        <div class="sw"><select class="if" id="pm-risk">
+          <option value="منخفض">منخفض</option>
+          <option value="متوسط">متوسط</option>
+          <option value="عالٍ">عالٍ</option>
+        </select></div>
+      </div>
+      <div><label class="il">نسبة الإنجاز الفعلية %</label><input class="if" id="pm-progress" type="number" min="0" max="100" placeholder="0"></div>
+      <div><label class="il">نسبة الإنجاز المخططة %</label><input class="if" id="pm-planned" type="number" min="0" max="100" placeholder="0"></div>
+      <div><label class="il">تاريخ البدء المخطط</label><input class="if" id="pm-start" type="date"></div>
+      <div><label class="il">تاريخ الانتهاء المخطط</label><input class="if" id="pm-end" type="date"></div>
+    </div>
+    <div style="margin-top:11px"><label class="il">ملاحظات / إجراء مطلوب</label><input class="if" id="pm-note" placeholder="ملاحظة اختيارية..."></div>
+    <div id="projMsg" class="sm" style="margin-top:9px"></div>
+    <div style="display:flex;gap:9px;margin-top:14px">
+      <button class="sb" style="flex:1" onclick="saveProj()">💾 حفظ المشروع</button>
+      <button class="gh" onclick="closeProjMod()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="ls">
+  <div class="orb o1"></div><div class="orb o2"></div>
+  <div class="lbox">
+    <div class="llogo">
+      <img src="data:image/jpeg;base64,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" alt="رؤية">
+      <h1>رؤية متميزة</h1>
+      <p>VISION — For Fire Safety and Equipment</p>
+    </div>
+    <div class="fg"><label>المستخدم / الإدارة</label>
+      <div class="sw"><select id="usel" class="if" onchange="onUSel()">
+        <option value="">── اختر حسابك ──</option>
+        <optgroup label="الإدارة العليا"><option value="admin">⚙️ Admin — المدير العام</option></optgroup>
+        <optgroup label="الإدارات التشغيلية">
+          <option value="executive">📊 الإدارة التنفيذية</option>
+          <option value="projects">🏗️ إدارة المشاريع</option>
+          <option value="lowvoltage">⚡ التيار الخفيف</option>
+          <option value="maintenance">🔧 إدارة الصيانة</option>
+          <option value="sales">💼 إدارة المبيعات</option>
+          <option value="safety">🛡️ إدارة السلامة</option>
+          <option value="finance">💰 الإدارة المالية</option>
+          <option value="hr">👥 الموارد البشرية</option>
+        </optgroup>
+      </select></div>
+    </div>
+    <div id="pwGrp" style="display:none" class="fg"><label>كلمة المرور</label>
+      <div class="pw-w"><input type="password" id="pwd" class="if" placeholder="أدخل كلمة المرور...">
+      <button class="eye" onclick="tgPw('pwd',this)">👁️</button></div>
+    </div>
+    <label class="rem" id="remRow" style="display:none"><input type="checkbox" id="remMe"> تذكّرني على هذا الجهاز</label>
+    <div id="noPwH" class="nph">🔒 سيُطلب منك إنشاء كلمة مرور بعد الدخول</div>
+    <button class="lbtn" onclick="doLogin()">🚀 دخول</button>
+    <div style="text-align:center;margin-top:10px"><a href="#" onclick="openForgotPw()" style="color:var(--text3);font-size:12px;text-decoration:none">🔑 نسيت كلمة المرور؟</a></div>
+    <div id="lerr" class="lerr"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <header>
+    <div class="hl">
+      <div class="hlo"><img src="data:image/jpeg;base64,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" style="width:30px;height:30px;object-fit:contain"></div>
+      <div><div class="hb">رؤية <span>متميزة</span></div><div class="hd" id="hdate"></div></div>
+    </div>
+    <div class="hr-">
+      <div class="sp sp-off" id="spl"><span id="spt">...</span></div>
+      <button class="hbtn g" onclick="doExport()">📤 تصدير</button>
+      <div class="ub" onclick="openProfileModal()">
+        <div class="uav" id="hav"></div>
+        <div><div class="un" id="hn"></div><div class="ur" id="hr-r"></div></div>
+      </div>
+      <div style="display:flex;gap:3px">
+      <button class="lang-btn" id="btnAr" onclick="setLang('ar')">🇸🇦 AR</button>
+      <button class="lang-btn" id="btnEn" onclick="setLang('en')">🇬🇧 EN</button>
+    </div>
+    <button class="hbtn" onclick="exportToExcel('all')" title="تصدير Excel">📊</button>
+    <button class="hbtn" onclick="printReport(CUR)" title="طباعة">🖨️</button>
+    <button class="hbtn" style="border-color:var(--red);color:var(--red2)" onclick="doLogout()">↩ خروج</button>
+    </div>
+  </header>
+  <nav id="mnav"></nav>
+  <main id="ma"></main>
+</div>
+<script>
+
+// ═══════════════════════════════════════════
+// v14 ENHANCEMENTS
+// ═══════════════════════════════════════════
+
+// ── LANGUAGE ──
+let LANG = localStorage.getItem('royah_lang') || 'ar';
+const T = {
+  ar:{
+    overview:'🏠 الرئيسية', projects:'🏗️ المشاريع', lowvoltage:'⚡ التيار الخفيف',
+    maintenance:'🔧 الصيانة', sales:'💼 المبيعات', safety:'🛡️ السلامة',
+    finance:'💰 المالية', hr:'👥 الموارد البشرية', admin:'⚙️ Admin',
+    'data-all':'📝 إدخال البيانات', 'data-projects':'📝 بيانات المشاريع',
+    'data-lowvoltage':'📝 بيانات التيار الخفيف', 'data-maintenance':'📝 بيانات الصيانة',
+    'data-sales':'📝 بيانات المبيعات', 'data-safety':'📝 بيانات السلامة',
+    'data-finance':'📝 بيانات المالية', 'data-hr':'📝 بيانات HR',
+    total_projects:'إجمالي المشاريع', delayed:'متأخر', inprogress:'قيد التنفيذ',
+    done:'مكتمل', at_risk:'في خطر', revenue:'الإيرادات', expenses:'المنصرفات',
+    margin:'هامش الربح', employees:'الموظفون', safety_hours:'ساعات السلامة',
+    incidents:'الحوادث', contracts:'العقود', renewal:'نسبة التجديد',
+    approved:'معتمدة', negotiating:'قيد التفاوض', sent:'مُرسَلة', rejected:'مرفوضة',
+    print:'طباعة', export:'تصدير', import:'استيراد', save:'حفظ', cancel:'إلغاء',
+    name:'الاسم', value:'القيمة', status:'الحالة', risk:'المخاطر', progress:'الإنجاز',
+    manager:'المدير', client:'العميل', nationality:'الجنسية', sponsor:'الكفالة',
+    kafeel:'على الكفالة', outside:'خارج الكفالة', job_type:'نوع الوظيفة',
+    engineer:'مهندس', technician:'فني', admin_staff:'إداري', other:'أخرى',
+    collected:'محصّل', approved_amount:'معتمد', uncollected:'غير محصّل',
+    collection_rate:'نسبة التحصيل', target_achievement:'نسبة تحقيق الهدف',
+    safety_cert:'شهادات السلامة', nebosh:'NEBOSH', iosh:'IOSH', osha:'OSHA',
+    first_aid:'إسعاف أولي', fire_warden:'مراقب حريق',
+    logout:'خروج', login:'دخول', password:'كلمة المرور', username:'اسم المستخدم',
+    email:'البريد الإلكتروني', forgot_password:'نسيت كلمة المرور?',
+    reset_sent:'تم إرسال رابط الاستعادة',
+    welcome:'مرحباً', company:'رؤية متميزة', tagline:'VISION — For Fire Safety',
+  },
+  en:{
+    overview:'🏠 Overview', projects:'🏗️ Projects', lowvoltage:'⚡ Low Voltage',
+    maintenance:'🔧 Maintenance', sales:'💼 Sales', safety:'🛡️ Safety',
+    finance:'💰 Finance', hr:'👥 Human Resources', admin:'⚙️ Admin',
+    'data-all':'📝 Data Entry', 'data-projects':'📝 Projects Data',
+    'data-lowvoltage':'📝 LV Data', 'data-maintenance':'📝 Maintenance Data',
+    'data-sales':'📝 Sales Data', 'data-safety':'📝 Safety Data',
+    'data-finance':'📝 Finance Data', 'data-hr':'📝 HR Data',
+    total_projects:'Total Projects', delayed:'Delayed', inprogress:'In Progress',
+    done:'Completed', at_risk:'At Risk', revenue:'Revenue', expenses:'Expenses',
+    margin:'Gross Margin', employees:'Employees', safety_hours:'Safety Hours',
+    incidents:'Incidents', contracts:'Contracts', renewal:'Renewal Rate',
+    approved:'Approved', negotiating:'Negotiating', sent:'Sent', rejected:'Rejected',
+    print:'Print', export:'Export', import:'Import', save:'Save', cancel:'Cancel',
+    name:'Name', value:'Value', status:'Status', risk:'Risk', progress:'Progress',
+    manager:'Manager', client:'Client', nationality:'Nationality', sponsor:'Sponsorship',
+    kafeel:'Under Sponsorship', outside:'Outside Sponsorship', job_type:'Job Type',
+    engineer:'Engineer', technician:'Technician', admin_staff:'Admin', other:'Other',
+    collected:'Collected', approved_amount:'Approved', uncollected:'Uncollected',
+    collection_rate:'Collection Rate', target_achievement:'Target Achievement',
+    safety_cert:'Safety Certificates', nebosh:'NEBOSH', iosh:'IOSH', osha:'OSHA',
+    first_aid:'First Aid', fire_warden:'Fire Warden',
+    logout:'Logout', login:'Login', password:'Password', username:'Username',
+    email:'Email Address', forgot_password:'Forgot Password?',
+    reset_sent:'Reset link sent to your email',
+    welcome:'Welcome', company:'Vision Distinctive', tagline:'For Fire Safety & Equipment',
+  }
+};
+function t(key){ return (T[LANG]&&T[LANG][key]) || (T.ar&&T.ar[key]) || key; }
+function setLang(l){
+  LANG=l; localStorage.setItem('royah_lang',l);
+  document.documentElement.lang = l==='ar'?'ar':'en';
+  document.documentElement.dir = l==='ar'?'rtl':'ltr';
+  if(CU) { Object.values(CHARTS).forEach(c=>c&&c.destroy()); CHARTS={}; initApp(); }
+}
+function numFmt(n){
+  // Always English digits
+  if(n==null) return '—';
+  var s = parseFloat(n).toLocaleString('en-US',{maximumFractionDigits:0});
+  return s;
+}
+function numFmtM(n){
+  if(n==null) return '—';
+  if(n>=1e6) return (n/1e6).toFixed(1)+'M';
+  if(n>=1e3) return (n/1e3).toFixed(0)+'K';
+  return Math.round(n)+'';
+}
+function numPct(n){
+  if(n==null) return '—';
+  return ((n>1?n:n*100).toFixed(1))+'%';
+}
+
+// ── USER PROFILES (name + email stored in localStorage) ──
+const K_PROFILES = 'royah_profiles_v14';
+function getProfile(key){ try{ return JSON.parse(localStorage.getItem(K_PROFILES)||'{}')[key]||{}; }catch{return{};} }
+function saveProfile(key,data){ const s=JSON.parse(localStorage.getItem(K_PROFILES)||'{}'); s[key]=data; localStorage.setItem(K_PROFILES,JSON.stringify(s)); }
+function getUserName(key){ const p=getProfile(key); return p.displayName||UM[key]&&UM[key].name||key; }
+function getUserEmail(key){ return getProfile(key).email||''; }
+
+// ── PASSWORD RESET (simulated email) ──
+function sendPasswordReset(email){
+  if(!email){ toast('⚠️ '+t('email'),false); return; }
+  // Simulate sending reset email
+  toast('📧 '+t('reset_sent'));
+  setTimeout(()=>document.getElementById('forgotModal').classList.remove('open'),2000);
+}
+
+// ── HR WORKFORCE DATA ──
+const HR_DEFAULTS_EXTRA = {
+  employees_detail: [
+    {id:1,name:'أحمد السعيد',dept:'المشاريع',title:'مدير مشاريع',nationality:'سعودي',sponsor:'على الكفالة',job_type:'مهندس',certs:['PMP','PMBOK'],training:42,rating:'ممتاز (5)',attendance:0.98,warnings:0,years:6},
+    {id:2,name:'محمد العتيبي',dept:'المشاريع',title:'مهندس مشاريع',nationality:'سعودي',sponsor:'على الكفالة',job_type:'مهندس',certs:['PMBOK'],training:38,rating:'جيد جداً (4)',attendance:0.97,warnings:0,years:4},
+    {id:3,name:'خالد الزهراني',dept:'المشاريع',title:'مهندس مشاريع',nationality:'سعودي',sponsor:'على الكفالة',job_type:'مهندس',certs:['AutoCAD'],training:32,rating:'جيد (3)',attendance:0.95,warnings:1,years:4},
+    {id:4,name:'سعود الحربي',dept:'المشاريع',title:'مشرف مشاريع',nationality:'سعودي',sponsor:'على الكفالة',job_type:'فني',certs:[],training:28,rating:'جيد جداً (4)',attendance:0.99,warnings:0,years:4},
+    {id:5,name:'فيصل القحطاني',dept:'المشاريع',title:'مهندس أول',nationality:'سعودي',sponsor:'على الكفالة',job_type:'مهندس',certs:['PMBOK'],training:45,rating:'ممتاز (5)',attendance:0.97,warnings:0,years:6},
+    {id:6,name:'عمر الشمري',dept:'المشاريع',title:'فني تركيب',nationality:'مصري',sponsor:'على الكفالة',job_type:'فني',certs:['إسعاف أولي'],training:24,rating:'جيد (3)',attendance:0.93,warnings:0,years:3},
+    {id:7,name:'وليد النعيمي',dept:'التيار الخفيف',title:'مهندس تيار خفيف',nationality:'سعودي',sponsor:'على الكفالة',job_type:'مهندس',certs:['CCTV Certified'],training:40,rating:'جيد جداً (4)',attendance:0.96,warnings:0,years:5},
+    {id:8,name:'ناصر الدوسري',dept:'التيار الخفيف',title:'فني أنظمة',nationality:'يمني',sponsor:'على الكفالة',job_type:'فني',certs:[],training:30,rating:'جيد (3)',attendance:0.94,warnings:0,years:3},
+    {id:9,name:'هاني الغامدي',dept:'الصيانة',title:'مدير صيانة',nationality:'سعودي',sponsor:'على الكفالة',job_type:'مهندس',certs:['ISO 55001'],training:36,rating:'جيد جداً (4)',attendance:0.98,warnings:0,years:6},
+    {id:10,name:'بدر المالكي',dept:'الصيانة',title:'فني صيانة أول',nationality:'سعودي',sponsor:'على الكفالة',job_type:'فني',certs:['إسعاف أولي'],training:28,rating:'جيد (3)',attendance:0.95,warnings:1,years:5},
+    {id:11,name:'عادل الجبير',dept:'الصيانة',title:'فني صيانة',nationality:'باكستاني',sponsor:'على الكفالة',job_type:'فني',certs:[],training:22,rating:'مقبول (2)',attendance:0.88,warnings:2,years:3},
+    {id:12,name:'يوسف محمد',dept:'الصيانة',title:'مهندس صيانة',nationality:'مصري',sponsor:'على الكفالة',job_type:'مهندس',certs:['BMS Certified'],training:35,rating:'جيد جداً (4)',attendance:0.97,warnings:0,years:5},
+    {id:13,name:'سامر الودي',dept:'المبيعات',title:'مدير مبيعات',nationality:'سعودي',sponsor:'على الكفالة',job_type:'إداري',certs:['CRM Professional'],training:50,rating:'ممتاز (5)',attendance:0.99,warnings:0,years:6},
+    {id:14,name:'فهد المصعب',dept:'المبيعات',title:'مندوب مبيعات أول',nationality:'سعودي',sponsor:'على الكفالة',job_type:'إداري',certs:[],training:40,rating:'جيد جداً (4)',attendance:0.96,warnings:0,years:4},
+    {id:15,name:'أحمد العمر',dept:'المبيعات',title:'مندوب مبيعات',nationality:'سعودي',sponsor:'على الكفالة',job_type:'إداري',certs:[],training:28,rating:'جيد (3)',attendance:0.94,warnings:0,years:3},
+    {id:16,name:'خالد نور',dept:'المبيعات',title:'مهندس مبيعات',nationality:'لبناني',sponsor:'خارج الكفالة',job_type:'مهندس',certs:['CCTV Certified'],training:32,rating:'جيد جداً (4)',attendance:0.95,warnings:0,years:3},
+    {id:17,name:'ضياء الكريم',dept:'السلامة',title:'مدير السلامة',nationality:'سعودي',sponsor:'على الكفالة',job_type:'مهندس',certs:['NEBOSH','IOSH','ISO 45001'],training:40,rating:'ممتاز (5)',attendance:0.99,warnings:0,years:7},
+    {id:18,name:'علي السليم',dept:'السلامة',title:'مشرف سلامة',nationality:'سوري',sponsor:'على الكفالة',job_type:'فني',certs:['IOSH','إسعاف أولي','مراقب حريق'],training:32,rating:'جيد جداً (4)',attendance:0.98,warnings:0,years:4},
+    {id:19,name:'نوف الخالدي',dept:'المالية',title:'مدير مالي',nationality:'سعودي',sponsor:'على الكفالة',job_type:'إداري',certs:['CPA','IFRS'],training:36,rating:'ممتاز (5)',attendance:0.99,warnings:0,years:6},
+    {id:20,name:'يزيد العمري',dept:'المالية',title:'محاسب أول',nationality:'سعودي',sponsor:'على الكفالة',job_type:'إداري',certs:[],training:28,rating:'جيد (3)',attendance:0.93,warnings:0,years:3},
+    {id:21,name:'محمد الهاجري',dept:'الموارد البشرية',title:'مدير الموارد البشرية',nationality:'سعودي',sponsor:'على الكفالة',job_type:'إداري',certs:['SHRM','ISO 30414'],training:44,rating:'ممتاز (5)',attendance:0.99,warnings:0,years:6},
+    {id:22,name:'سامر الفايز',dept:'الموارد البشرية',title:'أخصائي موارد بشرية',nationality:'أردني',sponsor:'خارج الكفالة',job_type:'إداري',certs:[],training:30,rating:'جيد (3)',attendance:0.94,warnings:0,years:4},
+    {id:23,name:'رامي الشاطئ',dept:'المشاريع',title:'فني تركيب',nationality:'مصري',sponsor:'على الكفالة',job_type:'فني',certs:[],training:20,rating:'جيد (3)',attendance:0.92,warnings:0,years:2},
+    {id:24,name:'حسن الزيد',dept:'الصيانة',title:'فني صيانة',nationality:'باكستاني',sponsor:'على الكفالة',job_type:'فني',certs:['إسعاف أولي'],training:18,rating:'مقبول (2)',attendance:0.89,warnings:1,years:2},
+    {id:25,name:'نادر السهلي',dept:'المشاريع',title:'مهندس مشاريع',nationality:'سعودي',sponsor:'على الكفالة',job_type:'مهندس',certs:['PMBOK'],training:34,rating:'جيد جداً (4)',attendance:0.96,warnings:0,years:4},
+  ]
+};
+
+// ── FINANCE COLLECTION DATA ──
+const FINANCE_COLLECTION = {
+  collected: 22409960.2,
+  approved_uncollected: 4200000,
+  unapproved: 1402490.05,
+  monthly_collected: [2866697.44, 913477.85, 1361384.91, 1720000, 1512000, 1872000, 1584000, 1680000, 1960000, 2144000, 2312000, 2480000],
+  monthly_approved: [550000, 380000, 440000, 395000, 410000, 430000, 415000, 420000, 445000, 455000, 460000, 470000],
+  monthly_uncollected: [172174.36, 228369.46, 340346.23, 430000, 378000, 468000, 396000, 420000, 490000, 536000, 578000, 620000],
+};
+
+// ── SAFETY CERTIFICATES ──
+const SAFETY_CERTS = {
+  nebosh: {count:3, pct:0.12, holders:['ضياء الكريم','د.سامي','مدير العمليات']},
+  iosh: {count:5, pct:0.20, holders:['ضياء الكريم','علي السليم','أحمد','خالد','فيصل']},
+  osha: {count:4, pct:0.16, holders:['ضياء الكريم','علي السليم','هاني','بدر']},
+  first_aid: {count:12, pct:0.48, holders:[]},
+  fire_warden: {count:8, pct:0.32, holders:[]},
+};
+
+// ── SALES TARGET ──
+const SALES_TARGET = {
+  annual: 37500000,
+  monthly_targets: [2500000,2500000,3000000,3000000,3500000,3500000,3000000,3000000,3500000,3500000,4000000,4000000],
+  monthly_actual: [850000,360000,540000,0,0,0,0,0,0,0,0,0],
+};
+
+
+// ── OVERRIDE fmt/fmtM/pct to use English numbers ──
+function fmt(v){ return v!=null ? parseFloat(v).toLocaleString('en-US',{maximumFractionDigits:0}) : '—'; }
+function fmtM(v){ if(v==null)return'—'; if(v>=1e6)return(v/1e6).toFixed(1)+'M'; if(v>=1e3)return(v/1e3).toFixed(0)+'K'; return Math.round(v)+''; }
+function pct(v){ return v!=null?((v>1?v:v*100).toFixed(1))+'%':'—'; }
+function pctN(v){ return v!=null?(v*100).toFixed(1)+'%':'—'; }
+
+// ── PRINT REPORT ──
+function printReport(dept){
+  var title = (T[LANG]&&T[LANG][dept]) || dept;
+  var ph = document.querySelector('.print-header');
+  if(ph){ ph.innerHTML = '<h2 style="margin:0">'+t('company')+'</h2><p style="margin:4px 0 0;color:#555">'+title+' | '+new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})+'</p>'; ph.style.display='block'; }
+  window.print();
+  if(ph) ph.style.display='none';
+}
+
+// ── EXCEL EXPORT (full) ──
+function exportToExcel(dept){
+  // Dynamic import SheetJS
+  if(typeof XLSX === 'undefined'){
+    var s=document.createElement('script');
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    s.onload=function(){_doExcel(dept);};
+    document.head.appendChild(s);
+  } else { _doExcel(dept); }
+}
+
+function _doExcel(dept){
+  var wb = XLSX.utils.book_new();
+  var d = STORE;
+  var today = new Date().toISOString().slice(0,10);
+
+  if(dept==='all' || dept==='projects'){
+    var rows = [['#','Project Name','Client','Manager','Value (SAR)','Cost (SAR)','Margin%','Progress%','Status','Risk','CPI','SPI','Note']];
+    (d.projects.list||[]).forEach(function(p){
+      var margin = p.cost&&p.value ? ((p.value-p.cost)/p.value*100).toFixed(1) : '—';
+      rows.push([p.id,p.name,p.client,p.manager||'—',p.value||0,p.cost||0,margin,Math.round((p.actual_pct||0)*100),p.status,p.risk,p.cpi||'—',p.spi||'—',p.note||'']);
+    });
+    var ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols'] = [{wch:4},{wch:30},{wch:20},{wch:18},{wch:14},{wch:14},{wch:10},{wch:10},{wch:12},{wch:10},{wch:8},{wch:8},{wch:35}];
+    XLSX.utils.book_append_sheet(wb, ws, 'Projects');
+  }
+  if(dept==='all' || dept==='hr'){
+    var emps = HR_DEFAULTS_EXTRA.employees_detail;
+    var rows2 = [['#','Name','Dept','Title','Nationality','Sponsorship','Job Type','Certificates','Training Hrs','Rating','Attendance%','Warnings','Years']];
+    emps.forEach(function(e){
+      rows2.push([e.id,e.name,e.dept,e.title,e.nationality,e.sponsor,e.job_type,(e.certs||[]).join(', '),e.training,e.rating,Math.round((e.attendance||0)*100),e.warnings,e.years]);
+    });
+    var ws2 = XLSX.utils.aoa_to_sheet(rows2);
+    XLSX.utils.book_append_sheet(wb, ws2, 'HR');
+  }
+  if(dept==='all' || dept==='finance'){
+    var rows3 = [['Month','Revenue','Expenses','Net Flow','Collected','Approved Uncollected','Margin%']];
+    (d.finance.monthly||[]).forEach(function(m,i){
+      rows3.push([m.m,m.rev||0,m.exp||0,m.net||0,FINANCE_COLLECTION.monthly_collected[i]||0,FINANCE_COLLECTION.monthly_approved[i]||0,((m.margin||0)*100).toFixed(1)+'%']);
+    });
+    rows3.push(['TOTAL',d.finance.total_revenue,d.finance.total_expenses,'',FINANCE_COLLECTION.collected,FINANCE_COLLECTION.approved_uncollected,'']);
+    var ws3 = XLSX.utils.aoa_to_sheet(rows3);
+    XLSX.utils.book_append_sheet(wb, ws3, 'Finance');
+  }
+  if(dept==='all' || dept==='sales'){
+    var rows4 = [['#','Client','Dept','Service','Value (SAR)','Probability%','Status','Competitor','Owner']];
+    (d.sales.pipeline||[]).forEach(function(p){
+      rows4.push([p.id,p.client,p.dept,p.service,p.value,Math.round((p.prob||0)*100)+'%',p.status,p.competitor||'—',p.owner]);
+    });
+    rows4.push([]);
+    rows4.push(['Summary','','','','','','','','']);
+    rows4.push(['Approved',d.sales.approved_count,d.sales.approved_value]);
+    rows4.push(['Negotiating',d.sales.negotiating_count,d.sales.negotiating_value]);
+    rows4.push(['Target Achievement',Math.round(d.sales.approved_value/SALES_TARGET.annual*100)+'%']);
+    var ws4 = XLSX.utils.aoa_to_sheet(rows4);
+    XLSX.utils.book_append_sheet(wb, ws4, 'Sales');
+  }
+  if(dept==='all' || dept==='safety'){
+    var rows5 = [['Month','Work Hours','Incidents','LTI','Civil Defense%','Training Hrs','TRIFR','Status']];
+    (d.safety.monthly||[]).forEach(function(m){
+      rows5.push([m.m,m.hours,m.incidents,m.lti,(m.cd*100).toFixed(1)+'%',m.training,m.trifr,m.status]);
+    });
+    rows5.push([]);
+    rows5.push(['Certificates','Count','%']);
+    rows5.push(['NEBOSH',SAFETY_CERTS.nebosh.count,(SAFETY_CERTS.nebosh.pct*100).toFixed(0)+'%']);
+    rows5.push(['IOSH',SAFETY_CERTS.iosh.count,(SAFETY_CERTS.iosh.pct*100).toFixed(0)+'%']);
+    rows5.push(['OSHA',SAFETY_CERTS.osha.count,(SAFETY_CERTS.osha.pct*100).toFixed(0)+'%']);
+    rows5.push(['First Aid',SAFETY_CERTS.first_aid.count,(SAFETY_CERTS.first_aid.pct*100).toFixed(0)+'%']);
+    rows5.push(['Fire Warden',SAFETY_CERTS.fire_warden.count,(SAFETY_CERTS.fire_warden.pct*100).toFixed(0)+'%']);
+    var ws5 = XLSX.utils.aoa_to_sheet(rows5);
+    XLSX.utils.book_append_sheet(wb, ws5, 'Safety');
+  }
+  if(dept==='all' || dept==='maintenance'){
+    var rows6 = [['#','Client','Contract Type','Value (SAR)','Status','Tickets','Response Time (hrs)','PPM%','Rating']];
+    (d.maintenance.contracts||[]).forEach(function(c,i){
+      rows6.push([i+1,c.name,c.type,c.value,c.status,c.tickets,c.response,((c.ppm||0)*100).toFixed(0)+'%',c.rating]);
+    });
+    var ws6 = XLSX.utils.aoa_to_sheet(rows6);
+    XLSX.utils.book_append_sheet(wb, ws6, 'Maintenance');
+  }
+  XLSX.writeFile(wb, 'Royah_Report_'+today+'.xlsx');
+  toast('✅ Excel exported successfully');
+}
+
+// ── IMPORT FROM EXCEL ──
+function importFromExcel(dept){
+  var inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '.xlsx,.xls,.csv';
+  inp.onchange = function(e){
+    var file = e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      try{
+        if(typeof XLSX === 'undefined'){ toast('⚠️ Loading...'); return; }
+        var wb = XLSX.read(ev.target.result, {type:'binary'});
+        var ws = wb.Sheets[wb.SheetNames[0]];
+        var data = XLSX.utils.sheet_to_json(ws, {header:1});
+        toast('✅ Imported '+data.length+' rows');
+      }catch(err){ toast('❌ Import error: '+err.message, false); }
+    };
+    reader.readAsBinaryString(file);
+  };
+  inp.click();
+}
+
+// ── BUILD HR PAGE WITH WORKFORCE DETAIL ──
+function buildHREnhanced(){
+  var d = STORE;
+  var emps = HR_DEFAULTS_EXTRA.employees_detail;
+  // Nationality stats
+  var natCount = {};
+  emps.forEach(function(e){ natCount[e.nationality] = (natCount[e.nationality]||0)+1; });
+  var natEntries = Object.entries(natCount).sort(function(a,b){return b[1]-a[1];});
+  var total = emps.length;
+  var kafeel = emps.filter(function(e){return e.sponsor==='على الكفالة';}).length;
+  var outside = total - kafeel;
+  // Job type stats
+  var jobCount = {};
+  emps.forEach(function(e){ jobCount[e.job_type] = (jobCount[e.job_type]||0)+1; });
+  // Certs
+  var certCount = {};
+  emps.forEach(function(e){ (e.certs||[]).forEach(function(c){ certCount[c]=(certCount[c]||0)+1; }); });
+
+  var natColors = ['#0ea5e9','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#f97316'];
+  var natBars = natEntries.map(function(e,i){
+    return '<div class="nat-seg" style="width:'+(e[1]/total*100).toFixed(1)+'%;background:'+natColors[i%natColors.length]+'" title="'+e[0]+': '+e[1]+'"></div>';
+  }).join('');
+  var natLegend = natEntries.map(function(e,i){
+    return '<span style="display:inline-flex;align-items:center;gap:4px;margin:2px 6px 2px 0;font-size:11px"><span style="width:10px;height:10px;border-radius:50%;background:'+natColors[i%natColors.length]+';display:inline-block"></span>'+e[0]+' ('+e[1]+')</span>';
+  }).join('');
+  var jobRows = Object.entries(jobCount).map(function(e){
+    return '<div class="krow"><span class="kl">'+e[0]+'</span><span class="kv" style="color:var(--accent2)">'+e[1]+' <span style="color:var(--text3);font-size:10px">('+((e[1]/total)*100).toFixed(0)+'%)</span></span></div>';
+  }).join('');
+  var certRows = Object.entries(certCount).sort(function(a,b){return b[1]-a[1];}).slice(0,8).map(function(e){
+    return '<div class="krow"><span class="kl">'+e[0]+'</span><span class="kv" style="color:var(--green2)">'+e[1]+'</span></div>';
+  }).join('');
+
+  var empRows = emps.map(function(e){
+    var wc=e.warnings===0?'var(--green2)':e.warnings===1?'var(--gold2)':'var(--red2)';
+    var ac=e.attendance>=0.95?'var(--green2)':'var(--orange2)';
+    var certBadges=(e.certs||[]).map(function(c){return '<span class="b b-bl" style="margin:1px;font-size:9px">'+c+'</span>';}).join('');
+    return '<tr>'
+      +'<td>'+e.id+'</td>'
+      +'<td style="font-weight:700">'+e.name+'</td>'
+      +'<td style="color:var(--text3)">'+e.dept+'</td>'
+      +'<td style="color:var(--text2);font-size:11px">'+e.title+'</td>'
+      +'<td><span class="b '+(e.nationality==='سعودي'?'b-gr':'b-bl')+'">'+e.nationality+'</span></td>'
+      +'<td><span class="wf-badge '+(e.sponsor==='على الكفالة'?'wf-kaf':'wf-out')+'">'+e.sponsor+'</span></td>'
+      +'<td><span class="b b-pu">'+e.job_type+'</span></td>'
+      +'<td>'+certBadges+'</td>'
+      +'<td style="color:var(--accent2)">'+e.training+'</td>'
+      +'<td style="color:'+ac+'">'+Math.round((e.attendance||0)*100)+'%</td>'
+      +'<td style="color:'+wc+';font-weight:700">'+e.warnings+'</td>'
+      +'<td style="color:var(--text2)">'+e.years+'</td>'
+      +'</tr>';
+  }).join('');
+
+  return '<div class="ph">'
+    +'<div><div class="pt">👥 '+t('hr')+'</div></div>'
+    +'<div style="display:flex;gap:8px">'
+    +'<button class="hbtn g" onclick="exportToExcel(\'hr\')">📤 Excel</button>'
+    +'<button class="hbtn" onclick="printReport(\'hr\')">🖨️ '+t('print')+'</button>'
+    +'</div></div>'
+
+    // KPI cards
+    +'<div class="sg">'
+    +'<div class="sc bl"><div class="sci">👥</div><div class="scl">'+t('employees')+'</div><div class="scv">'+total+'</div></div>'
+    +'<div class="sc gr"><div class="sci">🟢</div><div class="scl">'+t('kafeel')+'</div><div class="scv">'+kafeel+'</div><div class="scs">'+((kafeel/total)*100).toFixed(0)+'%</div></div>'
+    +'<div class="sc or"><div class="sci">🔵</div><div class="scl">'+t('outside')+'</div><div class="scv">'+outside+'</div><div class="scs">'+((outside/total)*100).toFixed(0)+'%</div></div>'
+    +'<div class="sc gd"><div class="sci">🇸🇦</div><div class="scl">سعوديون</div><div class="scv">'+(natCount['سعودي']||0)+'</div><div class="scs">'+((natCount['سعودي']||0)/total*100).toFixed(0)+'%</div></div>'
+    +'<div class="sc rd"><div class="sci">⚠️</div><div class="scl">بإنذارات</div><div class="scv">'+d.hr.warnings+'</div></div>'
+    +'<div class="sc pu"><div class="sci">📚</div><div class="scl">متوسط التدريب</div><div class="scv">'+d.hr.training_avg+'</div><div class="scs">ساعة/سنة</div></div>'
+    +'</div>'
+
+    // Nationality distribution
+    +'<div class="g2">'
+    +'<div class="card"><div class="ch"><div class="ct">🌍 توزيع الجنسيات</div></div>'
+    +'<div class="nat-bar">'+natBars+'</div>'
+    +'<div style="margin-top:8px;line-height:1.8">'+natLegend+'</div>'
+    +'<div class="cc" style="margin-top:12px"><canvas id="cHRNat"></canvas></div>'
+    +'</div>'
+    +'<div class="g2" style="display:grid;grid-template-rows:1fr 1fr;gap:13px">'
+    +'<div class="card"><div class="ch"><div class="ct">💼 توزيع المهن</div></div>'+jobRows+'</div>'
+    +'<div class="card"><div class="ch"><div class="ct">🏅 الشهادات والمؤهلات</div></div>'+certRows+'</div>'
+    +'</div>'
+    +'</div>'
+
+    // Employee table
+    +'<div class="card"><div class="ch">'
+    +'<div class="ct">👤 سجل الموظفين التفصيلي ('+total+' موظف)</div>'
+    +'<input class="srch" type="text" placeholder="🔍 بحث..." oninput="filterEmpTbl(this.value)">'
+    +'</div>'
+    +'<div class="tw"><table id="empTbl"><thead><tr>'
+    +'<th>#</th><th>الاسم</th><th>القسم</th><th>المسمى</th><th>الجنسية</th><th>الكفالة</th><th>نوع الوظيفة</th><th>الشهادات</th><th>التدريب (س)</th><th>الحضور</th><th>إنذارات</th><th>سنوات الخدمة</th>'
+    +'</tr></thead><tbody>'+empRows+'</tbody></table></div></div>';
+}
+function filterEmpTbl(q){
+  document.querySelectorAll('#empTbl tbody tr').forEach(function(r){
+    r.style.display=q?r.textContent.includes(q)?'':'none':'';
+  });
+}
+
+// ── BUILD FINANCE ENHANCED ──
+function buildFinanceEnhanced(){
+  var d = STORE;
+  var fc = FINANCE_COLLECTION;
+  var monthly = d.finance.monthly||[];
+
+  var monthlyRows = monthly.map(function(m,i){
+    var cC=m.collect_rate>=0.85?'var(--green2)':'var(--orange2)';
+    var mC=m.margin>=0.2?'var(--green2)':'var(--orange2)';
+    return '<tr>'
+      +'<td style="font-weight:700">'+m.m+'</td>'
+      +'<td style="color:var(--green2)">'+fmt(m.rev)+eBtn('rev','finance',i,m.rev||0,'number',null)+'</td>'
+      +'<td style="color:var(--red2)">'+fmt(m.exp)+eBtn('exp','finance',i,m.exp||0,'number',null)+'</td>'
+      +'<td style="color:var(--gold2)">'+fmt(m.net)+'</td>'
+      +'<td style="color:var(--green2);font-weight:700">'+fmt(fc.monthly_collected[i]||0)+'</td>'
+      +'<td style="color:var(--accent2)">'+fmt(fc.monthly_approved[i]||0)+'</td>'
+      +'<td style="color:var(--orange2)">'+fmt(fc.monthly_uncollected[i]||0)+'</td>'
+      +'<td style="color:'+cC+'">'+((m.collect_rate||0)*100).toFixed(1)+'%</td>'
+      +'<td style="color:'+mC+'">'+((m.margin||0)*100).toFixed(1)+'%</td>'
+      +'<td>'+m.status+'</td></tr>';
+  }).join('');
+
+  var deptRows = (d.finance.dept_comparison||[]).map(function(r){
+    var pc = r.pct>=0.9?'var(--green2)':r.pct>=0.7?'var(--gold2)':'var(--red2)';
+    return '<tr><td style="font-weight:700">'+r.dept+'</td>'
+      +'<td style="color:var(--text2)">'+fmt(r.target)+'</td>'
+      +'<td style="color:var(--accent2)">'+fmt(r.actual)+'</td>'
+      +'<td style="color:'+(r.diff>=0?'var(--green2)':'var(--red2)')+'">'+fmt(r.diff)+'</td>'
+      +'<td><span style="color:'+pc+';font-weight:700">'+(r.pct*100).toFixed(1)+'%</span></td>'
+      +'<td>'+r.rating+'</td></tr>';
+  }).join('');
+
+  return '<div class="ph">'
+    +'<div><div class="pt">💰 '+t('finance')+'</div></div>'
+    +'<div style="display:flex;gap:8px">'
+    +'<button class="hbtn g" onclick="exportToExcel(\'finance\')">📤 Excel</button>'
+    +'<button class="hbtn" onclick="printReport(\'finance\')">🖨️ '+t('print')+'</button>'
+    +'</div></div>'
+
+    +'<div class="sg">'
+    +'<div class="sc gr"><div class="sci">💵</div><div class="scl">إجمالي الإيرادات</div><div class="scv">'+fmtM(d.finance.total_revenue)+'</div><div class="scs">ر.س</div></div>'
+    +'<div class="sc rd"><div class="sci">📤</div><div class="scl">المنصرفات</div><div class="scv">'+fmtM(d.finance.total_expenses)+'</div></div>'
+    +'<div class="sc gd"><div class="sci">💎</div><div class="scl">صافي الربح</div><div class="scv">'+fmtM(d.finance.total_revenue-d.finance.total_expenses)+'</div></div>'
+    +'<div class="sc bl"><div class="sci">📊</div><div class="scl">هامش الربح</div><div class="scv">'+pctN(d.finance.gross_margin)+'</div><div class="scs">هدف: 20%+</div></div>'
+    +'<div class="sc pu"><div class="sci">🎯</div><div class="scl">إنجاز المستهدف</div><div class="scv">'+Math.round(d.finance.total_revenue/d.finance.annual_target*100)+'%</div></div>'
+    +'<div class="sc cy"><div class="sci">💳</div><div class="scl">التدفق التراكمي</div><div class="scv">'+fmtM((d.finance.monthly||[]).reduce(function(s,m){return s+(m.net||0);},0))+'</div></div>'
+    +'</div>'
+
+    // Collection cards
+    +'<div class="fin-stat">'
+    +'<div class="fin-stat-card"><div class="val" style="color:var(--green2)">'+fmtM(fc.collected)+'</div><div class="lbl">💰 المبالغ المحصّلة فعلياً</div></div>'
+    +'<div class="fin-stat-card"><div class="val" style="color:var(--accent2)">'+fmtM(fc.approved_uncollected)+'</div><div class="lbl">✅ معتمدة غير محصّلة</div></div>'
+    +'<div class="fin-stat-card"><div class="val" style="color:var(--orange2)">'+fmtM(fc.unapproved)+'</div><div class="lbl">⏳ غير معتمدة</div></div>'
+    +'</div>'
+
+    +'<div class="g2">'
+    +'<div class="card"><div class="ch"><div class="ct">📈 التدفق النقدي الشهري 2026</div></div><div class="cc ccl"><canvas id="cFinBar"></canvas></div></div>'
+    +'<div class="card"><div class="ch"><div class="ct">📊 التحصيل مقابل المستهدف</div></div><div class="cc ccl"><canvas id="cFinCollect"></canvas></div></div>'
+    +'</div>'
+
+    +'<div class="card"><div class="ch"><div class="ct">🏢 مقارنة الأقسام</div></div>'
+    +'<div class="tw"><table><thead><tr><th>القسم</th><th>المستهدف (ر.س)</th><th>الفعلي (ر.س)</th><th>الفارق</th><th>نسبة الإنجاز</th><th>التقييم</th></tr></thead>'
+    +'<tbody>'+deptRows+'</tbody></table></div></div>'
+
+    +'<div class="card"><div class="ch"><div class="ct">📋 التفاصيل الشهرية الكاملة</div></div>'
+    +'<div class="tw"><table><thead><tr><th>الشهر</th><th>الإيرادات</th><th>المنصرفات</th><th>صافي التدفق</th><th>محصّل فعلياً</th><th>معتمد غير محصّل</th><th>غير معتمد</th><th>نسبة التحصيل</th><th>هامش الربح</th><th>الحالة</th></tr></thead>'
+    +'<tbody>'+monthlyRows+'</tbody></table></div></div>';
+}
+
+// ── BUILD SAFETY ENHANCED ──
+function buildSafetyEnhanced(){
+  var d = STORE;
+  var monthly = d.safety.monthly||[];
+  var incidents = d.safety.incidents_log||[];
+
+  var monthlyRows = monthly.map(function(m,mi){
+    var iC=m.incidents>0?'var(--orange2)':'var(--green2)';
+    var cC=m.cd>=0.97?'var(--green2)':'var(--gold2)';
+    var tC=m.trifr===0?'var(--green2)':'var(--orange2)';
+    return '<tr>'
+      +'<td style="font-weight:700">'+m.m+'</td>'
+      +'<td style="color:var(--accent2)">'+fmtM(m.hours)+eBtn('hours','safety',mi,m.hours||0,'number',null)+'</td>'
+      +'<td style="color:'+iC+'">'+m.incidents+eBtn('incidents','safety',mi,m.incidents||0,'number',null)+'</td>'
+      +'<td style="color:var(--green2)">'+m.lti+'</td>'
+      +'<td style="color:'+cC+'">'+pctN(m.cd)+eBtn('cd','safety',mi,Math.round((m.cd||0)*100),'number',null)+'</td>'
+      +'<td>'+m.training+eBtn('training','safety',mi,m.training||0,'number',null)+'</td>'
+      +'<td style="color:'+tC+'">'+m.trifr.toFixed(2)+'</td>'
+      +'<td>'+m.status+'</td></tr>';
+  }).join('');
+
+  var certCards = ['nebosh','iosh','osha','first_aid','fire_warden'].map(function(k){
+    var c = SAFETY_CERTS[k];
+    return '<div class="cert-card">'
+      +'<div class="cert-pct">'+(c.pct*100).toFixed(0)+'%</div>'
+      +'<div style="font-size:13px;font-weight:700;margin:4px 0">'+k.toUpperCase().replace('_',' ')+'</div>'
+      +'<div class="cert-lbl">'+c.count+' موظف</div>'
+      +'</div>';
+  }).join('');
+
+  var incRows = incidents.filter(function(i){return i.desc;}).map(function(i){
+    return '<tr><td>'+i.month+'</td><td>'+i.desc+'</td>'
+      +'<td><span class="b b-or">'+i.type+'</span></td>'
+      +'<td style="color:var(--text2)">'+(i.location||'—')+'</td>'
+      +'<td style="font-size:11px">'+(i.action||'—')+'</td>'
+      +'<td><span class="b '+(i.status==='مغلق'?'b-gr':'b-rd')+'">'+i.status+'</span></td></tr>';
+  }).join('');
+
+  return '<div class="ph">'
+    +'<div><div class="pt">🛡️ '+t('safety')+' (ISO 45001)</div></div>'
+    +'<div style="display:flex;gap:8px">'
+    +'<button class="hbtn g" onclick="exportToExcel(\'safety\')">📤 Excel</button>'
+    +'<button class="hbtn" onclick="printReport(\'safety\')">🖨️ '+t('print')+'</button>'
+    +'</div></div>'
+
+    +'<div class="sg">'
+    +'<div class="sc gr"><div class="sci">⏱️</div><div class="scl">ساعات بلا إصابات LTI</div><div class="scv">'+fmtM(d.safety.hours)+'</div><div class="scs">هدف: 2,000+</div></div>'
+    +'<div class="sc '+(d.safety.incidents===0?'gr':'rd')+'"><div class="sci">🚨</div><div class="scl">حوادث الشهر</div><div class="scv">'+d.safety.incidents+'</div><div class="scs">هدف: صفر</div></div>'
+    +'<div class="sc bl"><div class="sci">🚒</div><div class="scl">الدفاع المدني</div><div class="scv">'+pctN(d.safety.cd)+'</div><div class="scs">هدف: 100%</div></div>'
+    +'<div class="sc gd"><div class="sci">😊</div><div class="scl">رضا العملاء CSAT</div><div class="scv">'+pctN(d.safety.csat)+'</div></div>'
+    +'<div class="sc gr"><div class="sci">0️⃣</div><div class="scl">LTI (إصابات بإجازة)</div><div class="scv">'+(d.safety.lti||0)+'</div></div>'
+    +'</div>'
+
+    // Certificates section
+    +'<div class="card"><div class="ch"><div class="ct">🏅 شهادات السلامة والجودة</div>'
+    +'<span style="font-size:11px;color:var(--text2)">من إجمالي '+HR_DEFAULTS_EXTRA.employees_detail.length+' موظف</span></div>'
+    +'<div class="cert-grid">'+certCards+'</div></div>'
+
+    +'<div class="g2">'
+    +'<div class="card"><div class="ch"><div class="ct">📊 ساعات العمل والحوادث الشهرية</div></div><div class="cc"><canvas id="cSafetyBar"></canvas></div></div>'
+    +'<div class="card"><div class="ch"><div class="ct">📈 اجتياز الدفاع المدني</div></div><div class="cc"><canvas id="cSafetyLine"></canvas></div></div>'
+    +'</div>'
+
+    +'<div class="card"><div class="ch"><div class="ct">📋 الأداء الشهري التفصيلي</div></div>'
+    +'<div class="tw"><table><thead><tr><th>الشهر</th><th>ساعات العمل</th><th>الحوادث</th><th>LTI</th><th>الدفاع المدني</th><th>ساعات التدريب</th><th>TRIFR</th><th>الحالة</th></tr></thead>'
+    +'<tbody>'+monthlyRows+'</tbody></table></div></div>'
+
+    +(incRows?'<div class="card"><div class="ch"><div class="ct">📌 سجل الحوادث</div></div>'
+    +'<div class="tw"><table><thead><tr><th>الشهر</th><th>وصف الحادث</th><th>النوع</th><th>الموقع</th><th>الإجراء</th><th>الحالة</th></tr></thead>'
+    +'<tbody>'+incRows+'</tbody></table></div></div>':'');
+}
+
+// ── BUILD SALES ENHANCED ──
+function buildSalesEnhanced(){
+  var d = STORE;
+  var pipeline = d.sales.pipeline||[];
+  var sc = {'عرض معتمد':'b-gr','قيد التفاوض':'b-bl','مُرسَل':'b-gd','مرفوض':'b-rd'};
+
+  // Target achievement
+  var totalApproved = d.sales.approved_value||0;
+  var annualTarget = SALES_TARGET.annual;
+  var achievePct = Math.round(totalApproved/annualTarget*100);
+  var pipelineTotal = (d.sales.approved_value||0)+(d.sales.negotiating_value||0)+(d.sales.sent_value||0);
+  var weightedPipeline = (d.sales.approved_value||0)*1 + (d.sales.negotiating_value||0)*0.6 + (d.sales.sent_value||0)*0.4;
+
+  // Gauge SVG
+  var gaugeArc = Math.min(achievePct/100, 1);
+  var gaugeColor = achievePct>=80?'#10b981':achievePct>=50?'#f59e0b':'#ef4444';
+  var circumf = Math.PI*45; // half circle
+  var dashArr = gaugeArc*circumf+' '+circumf;
+
+  var gaugeHTML = '<div style="text-align:center;margin:10px 0">'
+    +'<svg width="140" height="80" viewBox="0 0 140 80">'
+    +'<path d="M 15 75 A 55 55 0 0 1 125 75" fill="none" stroke="var(--border)" stroke-width="12" stroke-linecap="round"/>'
+    +'<path d="M 15 75 A 55 55 0 0 1 125 75" fill="none" stroke="'+gaugeColor+'" stroke-width="12" stroke-linecap="round"'
+    +' stroke-dasharray="'+dashArr+'" stroke-dashoffset="0" style="transition:stroke-dasharray .6s"/>'
+    +'<text x="70" y="70" text-anchor="middle" font-size="22" font-weight="900" fill="'+gaugeColor+'" font-family="Cairo">'+achievePct+'%</text>'
+    +'<text x="70" y="85" text-anchor="middle" font-size="9" fill="var(--text3)" font-family="Cairo">نسبة تحقيق الهدف السنوي</text>'
+    +'</svg>'
+    +'<div style="font-size:11px;color:var(--text3);margin-top:4px">المستهدف: '+fmtM(annualTarget)+' ر.س | المحقق: '+fmtM(totalApproved)+' ر.س</div>'
+    +'</div>';
+
+  var pipeRows = pipeline.map(function(p){
+    var pc=p.prob>=0.7?'var(--green2)':p.prob>=0.4?'var(--gold2)':'var(--red2)';
+    return '<tr>'
+      +'<td>'+p.id+'</td>'
+      +'<td style="font-weight:700">'+p.client+eBtn('client','sales',p.id,p.client||'','text',null)+'</td>'
+      +'<td style="color:var(--text3)">'+p.dept+'</td>'
+      +'<td style="font-size:11px;color:var(--text2)">'+p.service+eBtn('service','sales',p.id,p.service||'','text',null)+'</td>'
+      +'<td style="color:var(--accent2)">'+fmt(p.value)+eBtn('value','sales',p.id,p.value||0,'number',null)+'</td>'
+      +'<td><span style="color:'+pc+';font-weight:700">'+Math.round((p.prob||0)*100)+'%</span>'+eBtn('prob','sales',p.id,Math.round((p.prob||0)*100),'number',null)+'</td>'
+      +'<td style="color:var(--text3);font-size:11px">'+(p.competitor||'—')+eBtn('competitor','sales',p.id,p.competitor||'','text',null)+'</td>'
+      +'<td style="color:var(--text2);font-size:11px">'+p.owner+eBtn('owner','sales',p.id,p.owner||'','text',null)+'</td>'
+      +'<td><span class="b '+(sc[p.status]||'b-bl')+'">'+p.status+'</span>'+eBtn('status','sales',p.id,p.status||'مُرسَل','select',SALE_S)+'</td>'
+      +'</tr>';
+  }).join('');
+
+  return '<div class="ph">'
+    +'<div><div class="pt">💼 '+t('sales')+'</div></div>'
+    +'<div style="display:flex;gap:8px">'
+    +'<button class="hbtn g" onclick="exportToExcel(\'sales\')">📤 Excel</button>'
+    +'<button class="hbtn" onclick="printReport(\'sales\')">🖨️ '+t('print')+'</button>'
+    +'</div></div>'
+
+    +'<div class="sg">'
+    +'<div class="sc gr"><div class="sci">✅</div><div class="scl">عروض معتمدة</div><div class="scv">'+d.sales.approved_count+'</div><div class="scs">'+fmtM(d.sales.approved_value)+' ر.س</div></div>'
+    +'<div class="sc bl"><div class="sci">🤝</div><div class="scl">قيد التفاوض</div><div class="scv">'+d.sales.negotiating_count+'</div><div class="scs">'+fmtM(d.sales.negotiating_value)+' ر.س</div></div>'
+    +'<div class="sc gd"><div class="sci">📤</div><div class="scl">مُرسَلة</div><div class="scv">'+d.sales.sent_count+'</div><div class="scs">'+fmtM(d.sales.sent_value)+' ر.س</div></div>'
+    +'<div class="sc rd"><div class="sci">❌</div><div class="scl">مرفوضة</div><div class="scv">'+d.sales.rejected_count+'</div><div class="scs">'+fmtM(d.sales.rejected_value)+' ر.س</div></div>'
+    +'<div class="sc cy"><div class="sci">📊</div><div class="scl">معدل التحويل</div><div class="scv">'+pctN(d.sales.conversion_rate)+'</div></div>'
+    +'<div class="sc pu"><div class="sci">💰</div><div class="scl">الأنابيب المرجح</div><div class="scv">'+fmtM(weightedPipeline)+'</div><div class="scs">ر.س</div></div>'
+    +'</div>'
+
+    +'<div class="g2">'
+    +'<div class="card"><div class="ch"><div class="ct">🎯 نسبة تحقيق الهدف السنوي</div></div>'
+    +gaugeHTML+'</div>'
+    +'<div class="card"><div class="ch"><div class="ct">📊 توزيع خط الأنابيب</div></div><div class="cc"><canvas id="cSalesDonut"></canvas></div></div>'
+    +'</div>'
+
+    +'<div class="card"><div class="ch">'
+    +'<div class="ct">📋 سجل العروض والفرص ('+pipeline.length+')</div>'
+    +'</div>'
+    +'<div class="tw"><table><thead><tr>'
+    +'<th>#</th><th>العميل</th><th>القسم</th><th>الخدمة</th><th>القيمة (ر.س)</th><th>الاحتمالية</th><th>المنافس</th><th>المسؤول</th><th>الحالة</th>'
+    +'</tr></thead><tbody>'+pipeRows+'</tbody></table></div></div>';
+}
+
+// ── FORGOT PASSWORD MODAL ──
+function openForgotPw(){
+  document.getElementById('forgotModal').classList.add('open');
+}
+function closeForgotPw(){
+  document.getElementById('forgotModal').classList.remove('open');
+}
+
+
+// ════ FIREBASE ════
+const FB_CFG = {"apiKey":"AIzaSyCobeDd9cBthoTRdojSIhaEt6QVZhIXz2Y","authDomain":"roya-dashboard-68b41.firebaseapp.com","databaseURL":"https://roya-dashboard-68b41-default-rtdb.firebaseio.com","projectId":"roya-dashboard-68b41","storageBucket":"roya-dashboard-68b41.firebasestorage.app","messagingSenderId":"378030285744","appId":"1:378030285744:web:4f55e179d4baec3ca9ac75"};
+
+// ════ USER META ════
+const UM = {
+  admin:      {name:'Admin',            role:'مدير عام',          color:'linear-gradient(135deg,#f59e0b,#d97706)',icon:'⚙️'},
+  executive:  {name:'الإدارة التنفيذية',role:'صلاحيات كاملة',     color:'linear-gradient(135deg,#0ea5e9,#0369a1)',icon:'📊'},
+  projects:   {name:'إدارة المشاريع',   role:'مشاريع وتركيبات',   color:'linear-gradient(135deg,#10b981,#059669)',icon:'🏗️'},
+  lowvoltage: {name:'التيار الخفيف',    role:'كاميرات وأنظمة',    color:'linear-gradient(135deg,#f59e0b,#d97706)',icon:'⚡'},
+  maintenance:{name:'إدارة الصيانة',    role:'عقود وصيانة',       color:'linear-gradient(135deg,#8b5cf6,#6d28d9)',icon:'🔧'},
+  sales:      {name:'إدارة المبيعات',   role:'مبيعات وتسويق',     color:'linear-gradient(135deg,#06b6d4,#0891b2)',icon:'💼'},
+  safety:     {name:'إدارة السلامة',    role:'سلامة وجودة',        color:'linear-gradient(135deg,#ef4444,#b91c1c)',icon:'🛡️'},
+  finance:    {name:'الإدارة المالية',  role:'مالية وتقارير',     color:'linear-gradient(135deg,#10b981,#065f46)',icon:'💰'},
+  hr:         {name:'الموارد البشرية',  role:'توظيف وتدريب',      color:'linear-gradient(135deg,#f97316,#c2410c)',icon:'👥'},
+};
+
+// ════ DEFAULT PAGES ════
+const DP = {
+  admin:      ['overview','data-all','admin'],
+  executive:  ['overview','projects','lowvoltage','maintenance','sales','safety','finance','hr'],
+  projects:   ['overview','data-projects','projects'],
+  lowvoltage: ['overview','data-lowvoltage','lowvoltage'],
+  maintenance:['overview','data-maintenance','maintenance'],
+  sales:      ['overview','data-sales','sales'],
+  safety:     ['overview','data-safety','safety'],
+  finance:    ['overview','data-finance','finance'],
+  hr:         ['overview','data-hr','hr'],
+};
+
+const PL = {
+  overview:'🏠 الرئيسية','data-all':'📝 إدخال البيانات',admin:'⚙️ Admin',
+  projects:'🏗️ المشاريع',lowvoltage:'⚡ التيار الخفيف',maintenance:'🔧 الصيانة',
+  sales:'💼 المبيعات',safety:'🛡️ السلامة',finance:'💰 المالية',hr:'👥 الموارد البشرية',
+  'data-projects':'📝 بيانات المشاريع','data-lowvoltage':'📝 بيانات التيار الخفيف',
+  'data-maintenance':'📝 بيانات الصيانة','data-sales':'📝 بيانات المبيعات',
+  'data-safety':'📝 بيانات السلامة','data-finance':'📝 بيانات المالية','data-hr':'📝 بيانات HR',
+};
+const MN = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const DEPTS = ['projects','lowvoltage','maintenance','sales','safety','finance','hr'];
+
+// ════════════════════════════════════════════
+// DATA — كل بيانات Excel بدقة
+// ════════════════════════════════════════════
+const DEF = {
+  projects:{
+    annual_target:37500000,
+    portfolio_value:53769957.82,
+    portfolio_margin:0.4574,
+    inprogress:1,done:9,delayed:27,pending:0,in_risk:8,
+    rev:[3588871.8,1141847.31,1701731.14,2150000,1890000,2340000,1980000,2100000,2450000,2680000,2890000,3100000],
+    exp:[2556293.43,868534.8,331140.46,1680000,1420000,1890000,1550000,1720000,1980000,2150000,2320000,2480000],
+    tgt:[9000000,6000000,6000000,11000000,11000000,12000000,12000000,11000000,12000000,12000000,12000000,6000000],
+    list:[
+      {id:1,name:'الشرهان',manager:'أحمد السعيد',client:'شركة الشرهان',value:990127,cost:620000,planned_pct:0.85,actual_pct:0.62,status:'متأخر',risk:'عالٍ',cpi:0.9901,spi:0.7294,note:'⚠ متأخر عن الجدول — مراجعة عاجلة',start:'2024-01-15',end:'2025-03-31'},
+      {id:2,name:'الحصينية (نجران)',manager:'محمد العتيبي',client:'بلدية الحصينية',value:1379861.54,cost:985000,planned_pct:1,actual_pct:1,status:'مكتمل',risk:'منخفض',cpi:1.4009,spi:1,note:'✅ تم الإنجاز',start:'2023-06-01',end:'2024-06-30'},
+      {id:3,name:'المياه الوطنية سكاكا',manager:'خالد الزهراني',client:'المياه الوطنية',value:3450000,cost:3034043.85,planned_pct:0.8,actual_pct:0.75,status:'متأخر',risk:'متوسط',cpi:0.8528,spi:0.9375,note:'⚠ متأخر عن الجدول — مراجعة عاجلة',start:'2024-03-01',end:'2025-09-30'},
+      {id:4,name:'اجيليتي مستودع 2',manager:'سعود الحربي',client:'اجيليتي لوجستيكس',value:7816342.21,cost:5818149.8,planned_pct:1,actual_pct:1,status:'مكتمل',risk:'منخفض',cpi:1.3434,spi:1,note:'✅ تم الإنجاز',start:'2023-04-01',end:'2024-04-30'},
+      {id:5,name:'ريفايفا ينبع',manager:'فيصل القحطاني',client:'ريفايفا',value:6139969.31,cost:4582750,planned_pct:0.8,actual_pct:0.6,status:'متأخر',risk:'عالٍ',cpi:0.8039,spi:0.75,note:'⚠ متأخر عن الجدول — مراجعة عاجلة',start:'2024-02-01',end:'2025-06-30'},
+      {id:6,name:'مستودعات النهدي',manager:'عمر الشمري',client:'النهدي الطبية',value:1489429.4,cost:946761,planned_pct:0.7,actual_pct:0.5,status:'متأخر',risk:'عالٍ',cpi:0.7866,spi:0.7143,note:'⚠ متأخر عن الجدول — مراجعة عاجلة',start:'2024-01-01',end:'2025-04-30'},
+      {id:7,name:'Al Nahdi Future Expansion',manager:'Tariq Al-Otaibi',client:'Al Nahdi Group',value:594334.85,cost:284475.39,planned_pct:0.5,actual_pct:0.45,status:'متأخر',risk:'متوسط',cpi:0.9402,spi:0.9,note:'⚠ متأخر عن الجدول — مراجعة عاجلة',start:'2024-05-01',end:'2025-12-31'},
+      {id:8,name:'Al Nahdi Central Warehouse',manager:'Rami Saleh',client:'Al Nahdi Group',value:203550,cost:133855.4,planned_pct:0.3,actual_pct:0,status:'في خطر',risk:'منخفض',cpi:0,spi:0,note:'🟡 الإنجاز الفعلي متأخر عن المخطط',start:'2025-01-01',end:'2026-06-30'},
+      {id:9,name:'الغرفة التجارية المبنى الرئيسي',manager:'وليد النعيمي',client:'الغرفة التجارية',value:3620958.2,cost:2127213.88,planned_pct:0.6,actual_pct:0.45,status:'متأخر',risk:'متوسط',cpi:0.766,spi:0.75,note:'⚠ متأخر عن الجدول — مراجعة عاجلة',start:'2024-04-01',end:'2025-08-31'},
+      {id:10,name:'أبراج الكورنيش',manager:'ناصر الدوسري',client:'مجموعة الكورنيش',value:4698608.89,cost:2542451.93,planned_pct:0.7,actual_pct:0.5,status:'متأخر',risk:'عالٍ',cpi:0.924,spi:0.7143,note:'⚠ متأخر عن الجدول — مراجعة عاجلة',start:'2024-03-15',end:'2025-10-31'},
+      {id:11,name:'برج العنجري الرضوان',manager:'هاني الغامدي',client:'العنجري للإنشاء',value:1514197.3,cost:629372.94,planned_pct:0.5,actual_pct:0.35,status:'متأخر',risk:'متوسط',cpi:0.8421,spi:0.7,note:'⚠ متأخر عن الجدول — مراجعة عاجلة',start:'2024-06-01',end:'2025-12-31'},
+      {id:12,name:'أبراج البحر',manager:'بدر المالكي',client:'أبراج البحر للتطوير',value:1924999.69,cost:1703377.5,planned_pct:0.9,actual_pct:0.85,status:'متأخر',risk:'منخفض',cpi:0.9606,spi:0.9444,note:'⚠ متأخر عن الجدول — مراجعة عاجلة',start:'2024-02-01',end:'2025-05-31'},
+      {id:13,name:'مستودعات الزامل',manager:'عادل الجبير',client:'مجموعة الزامل',value:1161610.11,cost:992180.35,planned_pct:0.8,actual_pct:0.65,status:'متأخر',risk:'عالٍ',cpi:0.761,spi:0.8125,note:'⚠ متأخر عن الجدول — مراجعة عاجلة',start:'2024-03-01',end:'2025-07-31'},
+      {id:14,name:'مجمع أبحر الترفيهي (شابورجي)',manager:'يوسف شابورجي',client:'شابورجي بالونجي',value:931811.59,cost:557360,planned_pct:0.7,actual_pct:0.55,status:'متأخر',risk:'متوسط',cpi:0.9195,spi:0.7857,note:'⚠ متأخر عن الجدول — مراجعة عاجلة',start:'2024-04-15',end:'2025-09-30'},
+      {id:15,name:'MBL',manager:'Samir Hassan',client:'MBL Real Estate',value:621145.45,cost:436954.1,planned_pct:0.6,actual_pct:0.45,status:'متأخر',risk:'متوسط',cpi:0.6397,spi:0.75,note:'⚠ متأخر عن الجدول — مراجعة عاجلة',start:'2024-05-01',end:'2025-11-30'},
+      {id:16,name:'مبنى تجاري المنار (الرواد)',manager:'طارق العواد',client:'مجموعة الرواد',value:1127000,cost:1019971.8,planned_pct:0.9,actual_pct:0.8,status:'متأخر',risk:'منخفض',cpi:0.8839,spi:0.8889,note:'⚠ متأخر عن الجدول — مراجعة عاجلة',start:'2024-02-01',end:'2025-04-30'},
+      {id:17,name:'فندق النسيم مكة',manager:'حسن الزيد',client:'فنادق النسيم',value:194733.33,cost:103500,planned_pct:0.5,actual_pct:0.35,status:'متأخر',risk:'عالٍ',cpi:0.6585,spi:0.7,note:'⚠ متأخر عن الجدول — مراجعة عاجلة',start:'2024-06-01',end:'2025-08-31'},
+      {id:18,name:'المياه الوطنية',manager:'سليم القرني',client:'المياه الوطنية',value:1205469.1,cost:null,planned_pct:0.3,actual_pct:0,status:'في خطر',risk:'متوسط',cpi:null,spi:0,note:'🟡 الإنجاز الفعلي متأخر عن المخطط',start:'2025-03-01',end:'2026-09-30'},
+      {id:19,name:'الراجحي',manager:'فارس الراجحي',client:'بنك الراجحي',value:632795.4,cost:590810,planned_pct:0.9,actual_pct:0.8,status:'متأخر',risk:'منخفض',cpi:0.8569,spi:0.8889,note:'⚠ متأخر عن الجدول — مراجعة عاجلة',start:'2024-01-15',end:'2025-03-31'},
+      {id:20,name:'مبنى تجاري العجلان (الفال)',manager:'نواف العجلان',client:'مجموعة الفال',value:335084.38,cost:207000,planned_pct:1,actual_pct:1,status:'مكتمل',risk:'منخفض',cpi:1.6188,spi:1,note:'✅ تم الإنجاز',start:'2023-03-01',end:'2024-03-31'},
+      {id:22,name:'شركة أديكس الفندق',manager:'كريم أديكس',client:'أديكس للفنادق',value:1364062.21,cost:1155381.9,planned_pct:0.8,actual_pct:0.65,status:'متأخر',risk:'عالٍ',cpi:0.7674,spi:0.8125,note:'⚠ متأخر عن الجدول — مراجعة عاجلة',start:'2024-02-01',end:'2025-06-30'},
+      {id:23,name:'كاوست',manager:'د. سامي الحسن',client:'جامعة كاوست',value:1234345.8,cost:null,planned_pct:0.3,actual_pct:0,status:'في خطر',risk:'متوسط',cpi:null,spi:0,note:'🟡 الإنجاز الفعلي متأخر عن المخطط',start:'2025-02-01',end:'2026-08-31'},
+      {id:24,name:'مستودع مخطط الوسيق - الزايدي',manager:'ماجد الوسيق',client:'الزايدي للتطوير',value:167713.13,cost:123395.35,planned_pct:0.2,actual_pct:0,status:'في خطر',risk:'منخفض',cpi:0,spi:0,note:'🟡 الإنجاز الفعلي متأخر عن المخطط',start:'2025-04-01',end:'2026-03-31'},
+      {id:25,name:'أسمنت ينبع',manager:'سامر الغريب',client:'أسمنت ينبع',value:27400.69,cost:17986,planned_pct:0.7,actual_pct:0.6,status:'متأخر',risk:'منخفض',cpi:0.9141,spi:0.8571,note:'⚠ متأخر عن الجدول — مراجعة عاجلة',start:'2024-06-01',end:'2025-03-31'},
+      {id:26,name:'مصنع سبتناه',manager:'عزيز الصيعري',client:'مصنع سبتناه',value:172500,cost:123912.25,planned_pct:0.7,actual_pct:0.55,status:'متأخر',risk:'متوسط',cpi:0.7657,spi:0.7857,note:'⚠ متأخر عن الجدول — مراجعة عاجلة',start:'2024-05-01',end:'2025-04-30'},
+      {id:27,name:'فندق النسيم مكة 2',manager:'جابر الهاشم',client:'فنادق النسيم',value:442491.76,cost:341673.5,planned_pct:0.6,actual_pct:0.5,status:'متأخر',risk:'متوسط',cpi:0.6475,spi:0.8333,note:'⚠ متأخر عن الجدول — مراجعة عاجلة',start:'2024-07-01',end:'2025-09-30'},
+      {id:28,name:'الفنار الأعمال الإضافية',manager:'ربيع الفنار',client:'شركة الفنار',value:45000,cost:24000,planned_pct:1,actual_pct:1,status:'مكتمل',risk:'منخفض',cpi:1.875,spi:1,note:'✅ تم الإنجاز',start:'2023-01-01',end:'2024-01-31'},
+      {id:29,name:'ريفايفا رابغ',manager:'نادر السهلي',client:'ريفايفا',value:1575500,cost:null,planned_pct:0.1,actual_pct:0,status:'قيد التنفيذ',risk:'عالٍ',cpi:null,spi:0,note:'',start:'2025-06-01',end:'2026-12-31'},
+      {id:30,name:'بوكسو حراء',manager:'وائل بوكسو',client:'بوكسو للترفيه',value:5050903.63,cost:null,planned_pct:0.3,actual_pct:0,status:'في خطر',risk:'متوسط',cpi:null,spi:0,note:'🟡 الإنجاز الفعلي متأخر عن المخطط',start:'2025-03-01',end:'2026-09-30'},
+      {id:31,name:'مركز بن لادن',manager:'محمد بن لادن',client:'مجموعة بن لادن',value:8625,cost:5000,planned_pct:1,actual_pct:1,status:'مكتمل',risk:'منخفض',cpi:1.725,spi:1,note:'✅ تم الإنجاز',start:'2023-05-01',end:'2024-03-31'},
+      {id:32,name:'اجيليتي مستودع 6 - فيدرال',manager:'Ziad Agiliti',client:'Agiliti Logistics',value:31867.27,cost:16500,planned_pct:1,actual_pct:1,status:'مكتمل',risk:'منخفض',cpi:1.9313,spi:1,note:'✅ تم الإنجاز',start:'2023-08-01',end:'2024-05-31'},
+      {id:33,name:'المنجم (اجيليتي)',manager:'حمد الأحمدي',client:'اجيليتي لوجستيكس',value:2372260.93,cost:null,planned_pct:0.3,actual_pct:0,status:'في خطر',risk:'متوسط',cpi:null,spi:0,note:'🟡 الإنجاز الفعلي متأخر عن المخطط',start:'2025-01-01',end:'2026-06-30'},
+      {id:34,name:'المياه الوطنية حي الشاطئ',manager:'رامي الشاطئ',client:'المياه الوطنية',value:258894.57,cost:null,planned_pct:0.3,actual_pct:0,status:'في خطر',risk:'منخفض',cpi:null,spi:0,note:'🟡 الإنجاز الفعلي متأخر عن المخطط',start:'2025-02-01',end:'2026-07-31'},
+      {id:35,name:'لومريف - مصنع السمك',manager:'هيثم لومريف',client:'لومريف للصناعة',value:914683.61,cost:null,planned_pct:0.3,actual_pct:0,status:'في خطر',risk:'متوسط',cpi:null,spi:0,note:'🟡 الإنجاز الفعلي متأخر عن المخطط',start:'2025-01-15',end:'2026-06-30'},
+      {id:36,name:'ريفايفا ينبع أعمال إضافية',manager:'نادر السهلي',client:'ريفايفا',value:33908.57,cost:25000,planned_pct:1,actual_pct:1,status:'مكتمل',risk:'منخفض',cpi:1.3563,spi:1,note:'✅ تم الإنجاز',start:'2023-10-01',end:'2024-06-30'},
+      {id:37,name:'الزامل توريدات',manager:'عادل الجبير',client:'مجموعة الزامل',value:25300,cost:16500,planned_pct:1,actual_pct:1,status:'مكتمل',risk:'منخفض',cpi:1.5333,spi:1,note:'✅ تم الإنجاز',start:'2023-09-01',end:'2024-04-30'},
+      {id:38,name:'مكتب تكوين',manager:'تكوين للتصميم',client:'تكوين للتصميم',value:12472.9,cost:9520.25,planned_pct:1,actual_pct:1,status:'مكتمل',risk:'منخفض',cpi:1.3101,spi:1,note:'✅ تم الإنجاز',start:'2023-11-01',end:'2024-05-31'},
+    ]
+  },
+  lowvoltage:{
+    total:6,inprogress:0,done:2,delayed:4,portfolio_value:4220000,
+    list:[
+      {name:'CCTV مجمع أبحر',manager:'يزيد العمري',value:850000,cost:550000,planned_pct:0.8,actual_pct:0.65,status:'متأخر',type:'CCTV',risk:'متوسط',cpi:1.0045},
+      {name:'إنذار حريق اجيليتي',manager:'محمد الهاجري',value:620000,cost:480000,planned_pct:1,actual_pct:1,status:'مكتمل',type:'إنذار حريق',risk:'منخفض',cpi:1.2917},
+      {name:'BMS الغرفة التجارية',manager:'سامر الفايز',value:1200000,cost:850000,planned_pct:0.75,actual_pct:0.7,status:'متأخر',type:'BMS',risk:'متوسط',cpi:0.9882},
+      {name:'تحكم دخول أبراج البحر',manager:'نوف الخالدي',value:420000,cost:310000,planned_pct:1,actual_pct:1,status:'مكتمل',type:'تحكم دخول',risk:'منخفض',cpi:1.3548},
+      {name:'شبكات ريفايفا',manager:'علي السليم',value:780000,cost:420000,planned_pct:0.6,actual_pct:0.45,status:'متأخر',type:'إنترنت شبكات',risk:'عالٍ',cpi:0.8357},
+      {name:'كاميرات المنجم',manager:'ضياء الكريم',value:350000,cost:null,planned_pct:0.2,actual_pct:0,status:'في خطر',type:'CCTV',risk:'منخفض',cpi:null},
+    ]
+  },
+  maintenance:{
+    total_contracts:27,renewed:20,renewal_rate:0.2273,open_tickets:6,
+    contracts:[
+      {name:'مجمع أبحر',type:'صيانة شاملة',value:180000,status:'نشط',tickets:2,response:2.5,rating:'ممتاز',ppm:0.95},
+      {name:'مستودعات النهدي',type:'صيانة وقائية',value:95000,status:'نشط',tickets:1,response:3.1,rating:'جيد',ppm:0.92},
+      {name:'اجيليتي مستودع 2',type:'صيانة كاملة',value:240000,status:'مجدد',tickets:0,response:2.2,rating:'ممتاز',ppm:0.98},
+      {name:'الغرفة التجارية',type:'صيانة دورية',value:72000,status:'نشط',tickets:3,response:3.5,rating:'جيد',ppm:0.9},
+      {name:'أبراج الكورنيش',type:'صيانة شاملة',value:320000,status:'مجدد',tickets:1,response:2.8,rating:'ممتاز',ppm:0.96},
+      {name:'برج العنجري',type:'صيانة وقائية',value:55000,status:'نشط',tickets:2,response:4.0,rating:'جيد',ppm:0.88},
+      {name:'مستودعات الزامل',type:'صيانة كاملة',value:88000,status:'نشط',tickets:0,response:2.0,rating:'ممتاز',ppm:0.99},
+      {name:'ريفايفا ينبع',type:'صيانة دورية',value:145000,status:'نشط',tickets:4,response:3.8,rating:'مقبول',ppm:0.85},
+      {name:'فندق النسيم',type:'صيانة شاملة',value:62000,status:'مجدد',tickets:1,response:3.2,rating:'جيد',ppm:0.91},
+      {name:'الراجحي',type:'صيانة وقائية',value:45000,status:'نشط',tickets:0,response:1.8,rating:'ممتاز',ppm:1.0},
+      {name:'أبراج البحر',type:'صيانة كاملة',value:195000,status:'نشط',tickets:2,response:2.6,rating:'ممتاز',ppm:0.97},
+      {name:'مجمع أبحر الترفيهي',type:'صيانة دورية',value:78000,status:'نشط',tickets:1,response:3.0,rating:'جيد',ppm:0.93},
+      {name:'MBL',type:'صيانة شاملة',value:52000,status:'نشط',tickets:0,response:2.4,rating:'ممتاز',ppm:0.98},
+      {name:'المنار الرواد',type:'صيانة وقائية',value:67000,status:'مجدد',tickets:3,response:4.2,rating:'مقبول',ppm:0.83},
+      {name:'بنك الراجحي الجديد',type:'صيانة كاملة',value:110000,status:'نشط',tickets:1,response:2.9,rating:'جيد',ppm:0.94},
+      {name:'مصنع سبتناه',type:'صيانة دورية',value:38000,status:'نشط',tickets:0,response:2.1,rating:'ممتاز',ppm:1.0},
+      {name:'كاوست الجديد',type:'صيانة شاملة',value:280000,status:'نشط',tickets:2,response:3.3,rating:'جيد',ppm:0.9},
+      {name:'فندق النسيم 2',type:'صيانة وقائية',value:44000,status:'نشط',tickets:1,response:2.7,rating:'ممتاز',ppm:0.96},
+      {name:'مستودعات أديكس',type:'صيانة كاملة',value:125000,status:'مجدد',tickets:0,response:1.9,rating:'ممتاز',ppm:1.0},
+      {name:'بوكسو حراء',type:'صيانة دورية',value:165000,status:'نشط',tickets:3,response:3.6,rating:'جيد',ppm:0.89},
+    ],
+    monthly:[
+      {m:'يناير',active:28,tickets:12,closed:10,response:3.2,ppm:0.92,csat:0.93},
+      {m:'فبراير',active:28,tickets:10,closed:9,response:3.1,ppm:0.93,csat:0.95},
+      {m:'مارس',active:28,tickets:11,closed:11,response:2.8,ppm:0.92,csat:0.96},
+      {m:'أبريل',active:29,tickets:8,closed:8,response:2.5,ppm:0.94,csat:0.97},
+      {m:'مايو',active:29,tickets:9,closed:9,response:2.9,ppm:0.91,csat:0.94},
+      {m:'يونيو',active:30,tickets:7,closed:7,response:2.6,ppm:0.95,csat:0.96},
+      {m:'يوليو',active:30,tickets:11,closed:10,response:3.0,ppm:0.93,csat:0.95},
+      {m:'أغسطس',active:31,tickets:13,closed:12,response:3.4,ppm:0.90,csat:0.92},
+      {m:'سبتمبر',active:31,tickets:9,closed:9,response:2.7,ppm:0.94,csat:0.95},
+      {m:'أكتوبر',active:32,tickets:8,closed:8,response:2.4,ppm:0.95,csat:0.97},
+      {m:'نوفمبر',active:32,tickets:10,closed:10,response:2.8,ppm:0.93,csat:0.95},
+      {m:'ديسمبر',active:33,tickets:12,closed:11,response:3.1,ppm:0.91,csat:0.94},
+    ]
+  },
+  sales:{
+    approved_count:4,approved_value:1930000,
+    negotiating_count:7,negotiating_value:22430000,
+    sent_count:3,sent_value:2010000,
+    rejected_count:1,rejected_value:420000,
+    conversion_rate:0.2667,
+    pipeline:[
+      {id:1,client:'مجمع العليا',dept:'المشاريع',service:'تركيب أنظمة حريق',value:850000,status:'عرض معتمد',prob:0.85,competitor:'شركة الحماية',owner:'سامر الودي'},
+      {id:2,client:'ريفايفا الرياض',dept:'المشاريع',service:'نظام CCTV متكامل',value:1200000,status:'قيد التفاوض',prob:0.6,competitor:'المنارة للأمن',owner:'فهد المصعب'},
+      {id:3,client:'اجيليتي جدة',dept:'الصيانة',service:'عقد صيانة شاملة',value:360000,status:'عرض معتمد',prob:0.9,competitor:'—',owner:'أحمد العمر'},
+      {id:4,client:'فندق هيلتون',dept:'التيار الخفيف',service:'نظام BMS وإنذار',value:2100000,status:'قيد التفاوض',prob:0.55,competitor:'تك للأنظمة',owner:'خالد نور'},
+      {id:5,client:'مستودع أبوظبي',dept:'المشاريع',service:'أنظمة سلامة كاملة',value:3500000,status:'قيد التفاوض',prob:0.4,competitor:'جلف شيلد',owner:'نواف العتيبي'},
+      {id:6,client:'مصنع الجبيل',dept:'الصيانة',service:'عقد صيانة دورية',value:180000,status:'عرض معتمد',prob:0.95,competitor:'—',owner:'سعيد الحاج'},
+      {id:7,client:'برج الساعة',dept:'التيار الخفيف',service:'نظام تحكم دخول VIP',value:950000,status:'قيد التفاوض',prob:0.7,competitor:'الأمن الذكي',owner:'محمد السبيعي'},
+      {id:8,client:'مجمع الرياض',dept:'المشاريع',service:'تركيب أنظمة إنذار',value:420000,status:'مرفوض',prob:0,competitor:'شيلد ماكس',owner:'راشد الدوسري'},
+      {id:9,client:'جامعة الملك',dept:'الصيانة',service:'صيانة أنظمة السلامة',value:290000,status:'مُرسَل',prob:0.5,competitor:'—',owner:'فيصل الشهري'},
+      {id:10,client:'مركز التسوق',dept:'كاميرات مراقبة',service:'300 كاميرا IP',value:680000,status:'قيد التفاوض',prob:0.65,competitor:'فيجن تك',owner:'طلال القرشي'},
+      {id:11,client:'مطار الملك',dept:'المشاريع',service:'منظومة إنذار وإطفاء',value:5800000,status:'قيد التفاوض',prob:0.35,competitor:'سيفتي أولت',owner:'عمر الزين'},
+      {id:12,client:'فندق بارك حياة',dept:'التيار الخفيف',service:'CCTV + تحكم دخول',value:1400000,status:'مُرسَل',prob:0.45,competitor:'ديجتال جارد',owner:'هشام فوزي'},
+      {id:13,client:'مجمع ذهبان',dept:'الصيانة',service:'عقد صيانة 3 سنوات',value:540000,status:'عرض معتمد',prob:0.88,competitor:'—',owner:'أحمد العمر'},
+      {id:14,client:'مصفاة أرامكو',dept:'المشاريع',service:'أنظمة سلامة صناعية',value:8200000,status:'قيد التفاوض',prob:0.25,competitor:'أوميجا شيلد',owner:'عبدالله النفيعي'},
+      {id:15,client:'مبنى الوليد',dept:'كاميرات مراقبة',service:'نظام CCTV ذكي',value:320000,status:'مُرسَل',prob:0.6,competitor:'—',owner:'خالد نور'},
+    ]
+  },
+  safety:{
+    hours:225000,incidents:3,lti:0,cd:0.9733,csat:0.9733,
+    incidents_log:[
+      {month:'يناير',date:'2024-01-15',desc:'انزلاق فني على سطح مبلل',type:'شبه حادث',location:'مجمع أبحر',action:'تركيب لافتات تحذير + تدريب',status:'مغلق',lti:0},
+      {month:'فبراير',date:'2024-02-08',desc:'تلامس بسيط مع حافة حادة',type:'حادث بدون إجازة',location:'مستودع النهدي',action:'ارتداء قفازات إلزامي + إجراء تدريب',status:'مغلق',lti:0},
+      {month:'يوليو',date:null,desc:'حادث بدون إجازة',type:'حادث بدون إجازة',location:null,action:null,status:'مغلق',lti:0},
+    ],
+    monthly:[
+      {m:'يناير',hours:18500,incidents:1,lti:0,cd:0.96,training:40,trifr:54.05,status:'🟡 حادث'},
+      {m:'فبراير',hours:17200,incidents:1,lti:0,cd:0.97,training:35,trifr:58.14,status:'🟡 حادث'},
+      {m:'مارس',hours:19000,incidents:0,lti:0,cd:0.96,training:42,trifr:0,status:'✅ آمن'},
+      {m:'أبريل',hours:18800,incidents:0,lti:0,cd:0.98,training:38,trifr:0,status:'✅ آمن'},
+      {m:'مايو',hours:19200,incidents:0,lti:0,cd:0.97,training:44,trifr:0,status:'✅ آمن'},
+      {m:'يونيو',hours:18400,incidents:0,lti:0,cd:0.99,training:40,trifr:0,status:'✅ آمن'},
+      {m:'يوليو',hours:17800,incidents:1,lti:0,cd:0.96,training:36,trifr:56.18,status:'🟡 حادث'},
+      {m:'أغسطس',hours:18600,incidents:0,lti:0,cd:0.97,training:42,trifr:0,status:'✅ آمن'},
+      {m:'سبتمبر',hours:19400,incidents:0,lti:0,cd:0.98,training:45,trifr:0,status:'✅ آمن'},
+      {m:'أكتوبر',hours:20100,incidents:0,lti:0,cd:0.99,training:48,trifr:0,status:'✅ آمن'},
+      {m:'نوفمبر',hours:19800,incidents:0,lti:0,cd:0.98,training:46,trifr:0,status:'✅ آمن'},
+      {m:'ديسمبر',hours:18200,incidents:0,lti:0,cd:0.97,training:40,trifr:0,status:'✅ آمن'},
+    ]
+  },
+  finance:{
+    total_revenue:28012450.25,total_expenses:20945968.69,
+    planned_expenses:24000000,target_claims:27450000,gross_margin:0.2523,annual_target:37500000,
+    monthly:[
+      {m:'يناير',rev:3588871.8,exp:2556293.43,exp_plan:2800000,claims:3200000,receivables:420000,collect_rate:0.8952,margin:0.2877,net:1032578.37,cumulative:1032578.37,status:'✅'},
+      {m:'فبراير',rev:1141847.31,exp:868534.8,exp_plan:1100000,claims:1300000,receivables:380000,collect_rate:0.7503,margin:0.2394,net:273312.51,cumulative:1305890.88,status:'✅'},
+      {m:'مارس',rev:1701731.14,exp:331140.46,exp_plan:900000,claims:1600000,receivables:440000,collect_rate:0.7946,margin:0.8054,net:1370590.68,cumulative:2676481.56,status:'✅'},
+      {m:'أبريل',rev:2150000,exp:1680000,exp_plan:1900000,claims:2100000,receivables:395000,collect_rate:0.8448,margin:0.2186,net:470000,cumulative:3146481.56,status:'✅'},
+      {m:'مايو',rev:1890000,exp:1420000,exp_plan:1600000,claims:1850000,receivables:410000,collect_rate:0.8217,margin:0.2487,net:470000,cumulative:3616481.56,status:'✅'},
+      {m:'يونيو',rev:2340000,exp:1890000,exp_plan:2100000,claims:2300000,receivables:430000,collect_rate:0.8448,margin:0.1923,net:450000,cumulative:4066481.56,status:'✅'},
+      {m:'يوليو',rev:1980000,exp:1550000,exp_plan:1750000,claims:2000000,receivables:415000,collect_rate:0.8267,margin:0.2172,net:430000,cumulative:4496481.56,status:'✅'},
+      {m:'أغسطس',rev:2100000,exp:1720000,exp_plan:1900000,claims:2150000,receivables:420000,collect_rate:0.8333,margin:0.181,net:380000,cumulative:4876481.56,status:'✅'},
+      {m:'سبتمبر',rev:2450000,exp:1980000,exp_plan:2200000,claims:2400000,receivables:445000,collect_rate:0.8463,margin:0.1918,net:470000,cumulative:5346481.56,status:'✅'},
+      {m:'أكتوبر',rev:2680000,exp:2150000,exp_plan:2400000,claims:2650000,receivables:455000,collect_rate:0.8549,margin:0.1978,net:530000,cumulative:5876481.56,status:'✅'},
+      {m:'نوفمبر',rev:2890000,exp:2320000,exp_plan:2600000,claims:2850000,receivables:460000,collect_rate:0.8627,margin:0.1972,net:570000,cumulative:6446481.56,status:'✅'},
+      {m:'ديسمبر',rev:3100000,exp:2480000,exp_plan:2750000,claims:3050000,receivables:470000,collect_rate:0.8683,margin:0.2,net:620000,cumulative:7066481.56,status:'✅'},
+    ],
+    dept_comparison:[
+      {dept:'المشاريع',target:16500000,actual:9688461.87,diff:-6811538.13,pct:0.5872,rating:'🔴 دون الهدف'},
+      {dept:'الصيانة',target:4500000,actual:2456000,diff:-2044000,pct:0.5458,rating:'🔴 دون الهدف'},
+      {dept:'الكاميرات',target:16500000,actual:16036000,diff:-464000,pct:0.9719,rating:'🟡 قريب من الهدف'},
+      {dept:'الإجمالي',target:37500000,actual:28180461.87,diff:-9319538.13,pct:0.7515,rating:'🔴 دون الهدف'},
+    ]
+  },
+  hr:{
+    total:25,training_avg:33.28,hired:18,resigned:7,turnover:0.5,retention:0.72,warnings:4,attendance_avg:0.9554,
+    employees:[
+      {id:1,name:'أحمد السعيد',dept:'المشاريع',title:'مدير مشاريع',hired:'2020-03-15',training:42,rating:'ممتاز (5)',attendance:0.98,warnings:0,years:6,status:'✅ ممتاز',skills:'PMBOK، PMP'},
+      {id:2,name:'محمد العتيبي',dept:'المشاريع',title:'مهندس مشاريع',hired:'2021-06-01',training:38,rating:'جيد جداً (4)',attendance:0.97,warnings:0,years:4,status:'✅ ممتاز',skills:'هندسة ميكانيكية'},
+      {id:3,name:'خالد الزهراني',dept:'المشاريع',title:'مهندس مشاريع',hired:'2022-01-10',training:32,rating:'جيد (3)',attendance:0.95,warnings:1,years:4,status:'🟡 تحذير',skills:'أنظمة السلامة، AutoCAD'},
+      {id:4,name:'سعود الحربي',dept:'المشاريع',title:'مشرف مشاريع',hired:'2021-09-05',training:28,rating:'جيد جداً (4)',attendance:0.99,warnings:0,years:4,status:'✅ ممتاز',skills:'الإشراف الميداني'},
+      {id:5,name:'فيصل القحطاني',dept:'المشاريع',title:'مهندس أول',hired:'2019-05-20',training:45,rating:'ممتاز (5)',attendance:0.97,warnings:0,years:6,status:'✅ ممتاز',skills:'هندسة كهربائية، PMBOK'},
+      {id:6,name:'عمر الشمري',dept:'المشاريع',title:'فني تركيب',hired:'2023-02-01',training:24,rating:'جيد (3)',attendance:0.93,warnings:0,years:3,status:'✔ جيد',skills:'تركيب أنظمة السلامة'},
+      {id:7,name:'وليد النعيمي',dept:'التيار الخفيف',title:'مهندس تيار خفيف',hired:'2020-08-01',training:40,rating:'جيد جداً (4)',attendance:0.96,warnings:0,years:5,status:'✅ ممتاز',skills:'CCTV، BMS'},
+      {id:8,name:'ناصر الدوسري',dept:'التيار الخفيف',title:'فني أنظمة',hired:'2022-04-01',training:30,rating:'جيد (3)',attendance:0.94,warnings:0,years:3,status:'✔ جيد',skills:'شبكات وكاميرات IP'},
+      {id:9,name:'هاني الغامدي',dept:'الصيانة',title:'مدير صيانة',hired:'2019-11-01',training:36,rating:'جيد جداً (4)',attendance:0.98,warnings:0,years:6,status:'✅ ممتاز',skills:'ISO 55001'},
+      {id:10,name:'بدر المالكي',dept:'الصيانة',title:'فني صيانة أول',hired:'2021-03-01',training:28,rating:'جيد (3)',attendance:0.95,warnings:1,years:5,status:'🟡 تحذير',skills:'صيانة الحريق'},
+      {id:11,name:'عادل الجبير',dept:'الصيانة',title:'فني صيانة',hired:'2022-07-01',training:22,rating:'مقبول (2)',attendance:0.88,warnings:2,years:3,status:'🟠 يحتاج تطوير',skills:'صيانة عامة'},
+      {id:12,name:'يوسف محمد',dept:'الصيانة',title:'مهندس صيانة',hired:'2020-06-15',training:35,rating:'جيد جداً (4)',attendance:0.97,warnings:0,years:5,status:'✅ ممتاز',skills:'HVAC، BMS'},
+      {id:13,name:'سامر الودي',dept:'المبيعات',title:'مدير مبيعات',hired:'2020-01-05',training:50,rating:'ممتاز (5)',attendance:0.99,warnings:0,years:6,status:'✅ ممتاز',skills:'CRM، تفاوض'},
+      {id:14,name:'فهد المصعب',dept:'المبيعات',title:'مندوب مبيعات أول',hired:'2021-08-01',training:40,rating:'جيد جداً (4)',attendance:0.96,warnings:0,years:4,status:'✅ ممتاز',skills:'تقديم العروض'},
+      {id:15,name:'أحمد العمر',dept:'المبيعات',title:'مندوب مبيعات',hired:'2023-01-10',training:28,rating:'جيد (3)',attendance:0.94,warnings:0,years:3,status:'✔ جيد',skills:'علاقات العملاء'},
+      {id:16,name:'خالد نور',dept:'المبيعات',title:'مهندس مبيعات',hired:'2022-05-01',training:32,rating:'جيد جداً (4)',attendance:0.95,warnings:0,years:3,status:'✅ ممتاز',skills:'التيار الخفيف، CCTV'},
+      {id:17,name:'ضياء الكريم',dept:'السلامة',title:'مدير السلامة',hired:'2019-03-01',training:40,rating:'ممتاز (5)',attendance:0.99,warnings:0,years:7,status:'✅ ممتاز',skills:'ISO 45001، NEBOSH'},
+      {id:18,name:'علي السليم',dept:'السلامة',title:'مشرف سلامة',hired:'2021-07-01',training:32,rating:'جيد جداً (4)',attendance:0.98,warnings:0,years:4,status:'✅ ممتاز',skills:'سلامة الحريق'},
+      {id:19,name:'نوف الخالدي',dept:'المالية',title:'مدير مالي',hired:'2020-02-01',training:36,rating:'ممتاز (5)',attendance:0.99,warnings:0,years:6,status:'✅ ممتاز',skills:'IFRS'},
+      {id:20,name:'يزيد العمري',dept:'المالية',title:'محاسب أول',hired:'2022-09-01',training:28,rating:'جيد (3)',attendance:0.93,warnings:0,years:3,status:'✔ جيد',skills:'محاسبة، SAP'},
+      {id:21,name:'محمد الهاجري',dept:'الموارد البشرية',title:'مدير الموارد البشرية',hired:'2019-06-01',training:44,rating:'ممتاز (5)',attendance:0.99,warnings:0,years:6,status:'✅ ممتاز',skills:'ISO 30414'},
+      {id:22,name:'سامر الفايز',dept:'الموارد البشرية',title:'أخصائي موارد بشرية',hired:'2022-03-01',training:30,rating:'جيد (3)',attendance:0.94,warnings:0,years:4,status:'✔ جيد',skills:'التوظيف والتدريب'},
+      {id:23,name:'رامي الشاطئ',dept:'المشاريع',title:'فني تركيب',hired:'2023-06-01',training:20,rating:'جيد (3)',attendance:0.92,warnings:0,years:2,status:'✔ جيد',skills:'تركيب أنظمة السلامة'},
+      {id:24,name:'حسن الزيد',dept:'الصيانة',title:'فني صيانة',hired:'2023-08-01',training:18,rating:'مقبول (2)',attendance:0.89,warnings:1,years:2,status:'🟡 تحذير',skills:'صيانة كهربائية'},
+      {id:25,name:'نادر السهلي',dept:'المشاريع',title:'مهندس مشاريع',hired:'2021-04-01',training:34,rating:'جيد جداً (4)',attendance:0.96,warnings:0,years:4,status:'✅ ممتاز',skills:'PMBOK'},
+    ],
+    dept_summary:[
+      {dept:'المشاريع',count:8,avg_rating:3.875,total_training:263,avg_attendance:0.9571,warnings:1,avg_years:4.125},
+      {dept:'التيار الخفيف',count:2,avg_rating:3.5,total_training:70,avg_attendance:0.95,warnings:0,avg_years:4.0},
+      {dept:'الصيانة',count:5,avg_rating:3.0,total_training:139,avg_attendance:0.934,warnings:4,avg_years:4.2},
+      {dept:'المبيعات',count:4,avg_rating:4.0,total_training:150,avg_attendance:0.96,warnings:0,avg_years:4.0},
+      {dept:'السلامة',count:2,avg_rating:4.5,total_training:72,avg_attendance:0.985,warnings:0,avg_years:5.5},
+      {dept:'المالية',count:2,avg_rating:4.0,total_training:64,avg_attendance:0.96,warnings:0,avg_years:4.5},
+      {dept:'الموارد البشرية',count:2,avg_rating:4.0,total_training:74,avg_attendance:0.965,warnings:0,avg_years:5.0},
+    ],
+    monthly:[
+      {m:'يناير',hired:2,resigned:1,absences:3,training:20,perf:3.8,warnings:0},
+      {m:'فبراير',hired:1,resigned:0,absences:2,training:18,perf:4.0,warnings:1},
+      {m:'مارس',hired:3,resigned:1,absences:4,training:22,perf:3.9,warnings:0},
+      {m:'أبريل',hired:1,resigned:1,absences:2,training:19,perf:3.7,warnings:1},
+      {m:'مايو',hired:2,resigned:0,absences:3,training:24,perf:4.1,warnings:0},
+      {m:'يونيو',hired:0,resigned:1,absences:1,training:20,perf:3.8,warnings:0},
+      {m:'يوليو',hired:2,resigned:1,absences:4,training:21,perf:3.9,warnings:1},
+      {m:'أغسطس',hired:1,resigned:0,absences:2,training:18,perf:4.0,warnings:0},
+      {m:'سبتمبر',hired:3,resigned:1,absences:3,training:25,perf:4.2,warnings:0},
+      {m:'أكتوبر',hired:2,resigned:0,absences:2,training:22,perf:4.1,warnings:0},
+      {m:'نوفمبر',hired:1,resigned:1,absences:3,training:20,perf:3.8,warnings:1},
+      {m:'ديسمبر',hired:0,resigned:0,absences:1,training:16,perf:3.7,warnings:0},
+    ]
+  }
+};
+
+// ════ STATE ════
+let DB=null,IS_LIVE=false,CU=null,CHARTS={},STORE=JSON.parse(JSON.stringify(DEF)),CUR='overview';
+let PW_FORCED=false,PW_TARGET=null,EDIT_PROJ_ID=null;
+const K_PW='royah_pw_v11',K_REM='royah_rem_v11',K_PG='royah_pages_v11';
+
+// ════ LOCAL STORAGE HELPERS ════
+const gPW=k=>{try{return(JSON.parse(localStorage.getItem(K_PW))||{})[k]||null}catch{return null}};
+const sPW=(k,v)=>{const s=JSON.parse(localStorage.getItem(K_PW)||'{}');s[k]=v;localStorage.setItem(K_PW,JSON.stringify(s))};
+const hasPW=k=>{const p=gPW(k);return p&&p.length>0};
+const delPW=k=>{const s=JSON.parse(localStorage.getItem(K_PW)||'{}');delete s[k];localStorage.setItem(K_PW,JSON.stringify(s))};
+const allPW=()=>{try{return JSON.parse(localStorage.getItem(K_PW))||{}}catch{return{}}};
+const getPG=k=>{try{const s=JSON.parse(localStorage.getItem(K_PG)||'{}');return s[k]||DP[k]||[]}catch{return DP[k]||[]}};
+const savePG=(k,p)=>{const s=JSON.parse(localStorage.getItem(K_PG)||'{}');s[k]=p;localStorage.setItem(K_PG,JSON.stringify(s))};
+
+// ════ HELPERS ════
+// (overridden by v14)
+// (overridden by v14)
+// (overridden by v14)
+// (overridden by v14)
+const gv=id=>{const e=document.getElementById(id);return e?parseFloat(e.value)||0:0};
+const gvs=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
+const CD={responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',font:{family:'Cairo',size:10}}}},scales:{x:{grid:{color:'rgba(26,46,74,.5)'},ticks:{color:'#64748b',font:{family:'Cairo',size:9}}},y:{grid:{color:'rgba(26,46,74,.5)'},ticks:{color:'#64748b',font:{family:'Cairo',size:9}}}}};
+function mkC(id,cfg){const el=document.getElementById(id);if(!el||CHARTS[id])return;CHARTS[id]=new Chart(el.getContext('2d'),cfg)}
+function toast(msg,ok=true){const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+(ok?'t-ok':'t-err');t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2800)}
+function smsg(id,ok,txt){const e=document.getElementById(id);if(!e)return;e.textContent=txt;e.className='sm '+(ok?'sm-ok':'sm-err');e.style.display='block';setTimeout(()=>e.style.display='none',3000)}
+function tgPw(id,btn){const e=document.getElementById(id);e.type=e.type==='password'?'text':'password';btn.textContent=e.type==='text'?'🙈':'👁️'}
+function pwStr(v,barId){const b=document.getElementById(barId);if(!b)return;let s=0;if(v.length>=6)s++;if(v.length>=10)s++;if(/[0-9]/.test(v))s++;if(/[A-Z]/.test(v))s++;if(/[^A-Za-z0-9]/.test(v))s++;b.style.background=['','#ef4444','#f97316','#f59e0b','#10b981','#0ea5e9'][s]||'var(--border)';b.style.width=s*20+'%'}
+const updTag=d=>{const s=STORE[d];if(!s?._updated)return'';return`<span class="utag">✓ ${s._updatedBy} • ${(s._updated||'').split('،')[0]}</span>`};
+const inp=(id,lbl,val,nt='')=>`<div><label class="il">${lbl}${nt?`<span style="font-weight:400;color:var(--text3);margin-right:3px">${nt}</span>`:''}</label><input class="if" id="${id}" type="number" value="${val??0}" step="any"></div>`;
+const srow=dept=>`<div style="display:flex;align-items:center;gap:11px;margin-top:13px;flex-wrap:wrap"><button class="sb" onclick="saveData('${dept}')">💾 ${IS_LIVE?'حفظ ومزامنة للجميع':'حفظ محلياً'}</button><div id="sm-${dept}" class="sm"></div></div>`;
+
+// ════ FIREBASE ════
+function initFB(){
+  try{
+    if(!FB_CFG.databaseURL)return;
+    if(!firebase.apps.length)firebase.initializeApp(FB_CFG);
+    DB=firebase.database();IS_LIVE=true;
+    startListeners();setSPill('live');
+  }catch(e){setSPill('err');console.error(e)}
+}
+function startListeners(){
+  if(!DB)return;
+  DEPTS.forEach(d=>{
+    DB.ref('royah/'+d).on('value',snap=>{
+      const v=snap.val();if(!v)return;
+      const m=Object.assign({},DEF[d],v);
+      ['rev','exp','tgt'].forEach(k=>{if(v[k]&&Array.isArray(v[k])&&v[k].length===12)m[k]=v[k]});
+      if(v.list&&Array.isArray(v.list))m.list=v.list;
+      if(v.monthly&&Array.isArray(v.monthly))m.monthly=v.monthly;
+      if(v.pipeline&&Array.isArray(v.pipeline))m.pipeline=v.pipeline;
+      if(v.employees&&Array.isArray(v.employees))m.employees=v.employees;
+      STORE[d]=m;
+      if(CUR===d||CUR==='overview'||CUR==='data-'+d)refresh();
+    },()=>setSPill('err'));
+  });
+  DB.ref('royah_config/pages').on('value',snap=>{const v=snap.val();if(v)Object.keys(v).forEach(k=>{if(UM[k])savePG(k,v[k])})});
+}
+function pushFB(dept){
+  if(!IS_LIVE||!DB)return;
+  DB.ref('royah/'+dept).set(Object.assign({},STORE[dept]))
+    .then(()=>{setSPill('live');toast('🔥 تم الحفظ — يظهر للجميع')})
+    .catch(e=>{setSPill('err');toast('❌ '+e.message,false)});
+}
+function pushPgsFB(key,pages){if(IS_LIVE&&DB)DB.ref('royah_config/pages/'+key).set(pages)}
+function setSPill(s){
+  const p=document.getElementById('spl'),t=document.getElementById('spt');if(!p)return;
+  const m={live:['sp-live','🔥 Firebase متصل',true],off:['sp-off','⚡ محلي',false],err:['sp-err','🔴 خطأ',false],saving:['sp-live','💾...',true]};
+  const [cls,txt,dot]=m[s]||m.off;
+  p.className='sp '+cls;t.textContent=txt;
+  let d=p.querySelector('.ld');
+  if(dot&&!d){d=document.createElement('div');d.className='ld';p.prepend(d)}
+  if(!dot&&d)d.remove();
+}
+
+// ════ LOGIN ════
+window.addEventListener('DOMContentLoaded',()=>{
+  const rem=JSON.parse(localStorage.getItem(K_REM)||'null');
+  if(rem&&rem.key&&Date.now()-rem.ts<30*86400000){document.getElementById('usel').value=rem.key;onUSel();document.getElementById('remMe').checked=true}
+  initFB();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('ls').style.display!=='none')doLogin()});
+
+function onUSel(){
+  const k=document.getElementById('usel').value;
+  const pg=document.getElementById('pwGrp'),rr=document.getElementById('remRow'),nh=document.getElementById('noPwH');
+  if(!k){pg.style.display='none';rr.style.display='none';nh.style.display='none';return}
+  if(hasPW(k)){pg.style.display='block';nh.style.display='none';rr.style.display='flex';document.getElementById('pwd').value=''}
+  else{pg.style.display='none';nh.style.display='block';rr.style.display='none'}
+}
+
+function doLogin(){
+  const k=document.getElementById('usel').value,pw=document.getElementById('pwd').value;
+  const err=document.getElementById('lerr');err.style.display='none';
+  if(!k||!UM[k]){err.textContent='⚠️ اختر مستخدماً';err.style.display='block';return}
+  if(hasPW(k)&&gPW(k)!==pw){err.textContent='❌ كلمة المرور غير صحيحة';err.style.display='block';return}
+  if(document.getElementById('remMe').checked)localStorage.setItem(K_REM,JSON.stringify({key:k,ts:Date.now()}));
+  else localStorage.removeItem(K_REM);
+  CU=k;
+  document.getElementById('ls').style.display='none';
+  document.getElementById('app').style.display='flex';
+  initApp();
+  if(!hasPW(k))setTimeout(()=>openPwMod(true,k),600);
+}
+
+function doLogout(){
+  CU=null;Object.values(CHARTS).forEach(c=>c?.destroy());CHARTS={};
+  document.getElementById('ls').style.display='flex';
+  document.getElementById('app').style.display='none';
+  document.getElementById('ma').innerHTML='';document.getElementById('mnav').innerHTML='';
+  document.getElementById('usel').value='';
+  document.getElementById('pwGrp').style.display='none';document.getElementById('noPwH').style.display='none';
+}
+
+// ════ APP ════
+function initApp(){
+  const u=UM[CU];
+  document.getElementById('hdate').textContent=new Date().toLocaleDateString('ar-SA',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('hav').textContent=u.icon;document.getElementById('hav').style.background=u.color;
+  document.getElementById('hn').textContent=getUserName(CU)||u.name;document.getElementById('hr-r').textContent=getProfile(CU).email||u.role;
+  const nav=document.getElementById('mnav');nav.innerHTML='';
+  getPG(CU).forEach((p,i)=>{
+    const t=document.createElement('div');t.className='nt'+(i===0?' active':'');
+    t.textContent=(T[LANG]&&T[LANG][p])||(PL&&PL[p])||p;t.setAttribute('data-p',p);t.onclick=()=>go(p);nav.appendChild(t);
+  });
+  go(getPG(CU)[0]);
+}
+
+function go(p){
+  CUR=p;
+  document.querySelectorAll('.nt').forEach(t=>t.classList.toggle('active',t.getAttribute('data-p')===p));
+  Object.values(CHARTS).forEach(c=>c?.destroy());CHARTS={};
+  refresh();
+}
+
+function refresh(){
+  document.getElementById('ma').innerHTML=buildPage(CUR);
+  setTimeout(()=>buildCharts(CUR),80);
+}
+
+// ════ PW MODAL ════
+function openPwMod(forced=false,target=null){
+  PW_FORCED=forced;PW_TARGET=target||CU;const u=UM[PW_TARGET];
+  document.getElementById('pwMT').textContent=forced?'🔒 إنشاء كلمة مرور':'🔑 تغيير كلمة المرور';
+  document.getElementById('pwMD').textContent=forced?`مرحباً ${u?.name} — أنشئ كلمة مرور لحماية حسابك`:`تغيير كلمة مرور: ${u?.name}`;
+  document.getElementById('pwMCB').style.display=forced?'none':'inline-block';
+  document.getElementById('pwMC').style.display=forced?'none':'block';
+  document.getElementById('pw1').value='';document.getElementById('pw2').value='';
+  document.getElementById('pwMsg').style.display='none';document.getElementById('pwBar').style.width='0';
+  document.getElementById('pwMod').classList.add('open');
+  setTimeout(()=>document.getElementById('pw1').focus(),300);
+}
+function closePwMod(){if(PW_FORCED)return;document.getElementById('pwMod').classList.remove('open')}
+function savePw(){
+  const n=document.getElementById('pw1').value.trim(),c=document.getElementById('pw2').value.trim();
+  const show=(ok,t)=>{const e=document.getElementById('pwMsg');e.textContent=t;e.className='sm '+(ok?'sm-ok':'sm-err');e.style.display='block'};
+  if(n.length<6)return show(false,'⚠️ 6 أحرف على الأقل');
+  if(n!==c)return show(false,'❌ كلمتا المرور غير متطابقتين');
+  sPW(PW_TARGET,n);PW_FORCED=false;show(true,'✅ تم الحفظ');
+  setTimeout(()=>{document.getElementById('pwMod').classList.remove('open');toast('🔑 تم حفظ كلمة المرور');if(CUR==='admin')refresh()},1200);
+}
+
+// ════ PROJECT MODAL ════
+function openProjMod(editId=null){
+  EDIT_PROJ_ID=editId;
+  document.getElementById('projMT').textContent=editId?'✏️ تعديل المشروع':'➕ إضافة مشروع جديد';
+  document.getElementById('projMsg').style.display='none';
+  if(editId){
+    const list=STORE.projects.list||[];
+    const p=list.find(x=>x.id===editId);
+    if(p){
+      document.getElementById('pm-name').value=p.name||'';
+      document.getElementById('pm-client').value=p.client||'';
+      document.getElementById('pm-manager').value=p.manager||'';
+      document.getElementById('pm-value').value=p.value||0;
+      document.getElementById('pm-cost').value=p.cost||0;
+      document.getElementById('pm-status').value=p.status||'قيد التنفيذ';
+      document.getElementById('pm-risk').value=p.risk||'متوسط';
+      document.getElementById('pm-progress').value=Math.round((p.actual_pct||0)*100);
+      document.getElementById('pm-planned').value=Math.round((p.planned_pct||0)*100);
+      document.getElementById('pm-start').value=p.start||'';
+      document.getElementById('pm-end').value=p.end||'';
+      document.getElementById('pm-note').value=p.note||'';
+    }
+  } else {
+    ['pm-name','pm-client','pm-manager','pm-note','pm-start','pm-end'].forEach(id=>{document.getElementById(id).value=''});
+    ['pm-value','pm-cost','pm-progress','pm-planned'].forEach(id=>{document.getElementById(id).value=0});
+    document.getElementById('pm-status').value='قيد التنفيذ';
+    document.getElementById('pm-risk').value='متوسط';
+  }
+  document.getElementById('projMod').classList.add('open');
+}
+function closeProjMod(){document.getElementById('projMod').classList.remove('open')}
+
+function saveProj(){
+  const name=gvs('pm-name'),client=gvs('pm-client');
+  if(!name||!client){smsg('projMsg',false,'⚠️ اسم المشروع والعميل مطلوبان');return}
+  const list=STORE.projects.list||[];
+  const actualPct=gv('pm-progress')/100,plannedPct=gv('pm-planned')/100;
+  const value=gv('pm-value'),cost=gv('pm-cost')||null;
+  const cpi=cost&&value&&actualPct>0?value*actualPct/cost:null;
+  const spi=plannedPct>0?actualPct/plannedPct:null;
+  const newProj={
+    id:EDIT_PROJ_ID||Date.now(),
+    name,client,manager:gvs('pm-manager'),
+    value,cost:cost||null,
+    actual_pct:actualPct,planned_pct:plannedPct,
+    status:gvs('pm-status'),risk:gvs('pm-risk'),
+    cpi:cpi?parseFloat(cpi.toFixed(4)):null,
+    spi:spi?parseFloat(spi.toFixed(4)):null,
+    start:gvs('pm-start'),end:gvs('pm-end'),
+    note:gvs('pm-note'),
+  };
+  if(EDIT_PROJ_ID){
+    const idx=list.findIndex(x=>x.id===EDIT_PROJ_ID);
+    if(idx>=0)list[idx]=newProj;
+  } else {
+    list.push(newProj);
+  }
+  STORE.projects.list=list;
+  // Recalculate KPIs from list
+  STORE.projects.inprogress=list.filter(p=>p.status==='قيد التنفيذ').length;
+  STORE.projects.done=list.filter(p=>p.status==='مكتمل').length;
+  STORE.projects.delayed=list.filter(p=>p.status==='متأخر').length;
+  STORE.projects.in_risk=list.filter(p=>p.status==='في خطر').length;
+  STORE.projects.pending=list.filter(p=>p.status==='تحت الإجراء').length;
+  STORE.projects.portfolio_value=list.reduce((s,p)=>s+(p.value||0),0);
+  STORE.projects._updated=new Date().toLocaleString('ar-SA');STORE.projects._updatedBy=UM[CU]?.name||'—';
+  if(IS_LIVE)pushFB('projects');else toast(EDIT_PROJ_ID?'✅ تم التعديل':'✅ تم الإضافة');
+  closeProjMod();refresh();
+  toast(EDIT_PROJ_ID?'✅ تم تعديل المشروع':'✅ تم إضافة المشروع بنجاح');
+}
+
+function deleteProj(id){
+  if(!confirm('هل تريد حذف هذا المشروع؟'))return;
+  STORE.projects.list=(STORE.projects.list||[]).filter(p=>p.id!==id);
+  STORE.projects._updated=new Date().toLocaleString('ar-SA');STORE.projects._updatedBy=UM[CU]?.name||'—';
+  if(IS_LIVE)pushFB('projects');
+  refresh();toast('🗑️ تم حذف المشروع');
+}
+
+// ════ SAVE DATA ════
+function saveData(dept){
+  const d=STORE[dept];
+  try{
+    if(dept==='projects'){d.annual_target=gv('p-tgt');d.rev=MN.map((_,i)=>gv('pr-'+i));d.exp=MN.map((_,i)=>gv('pe-'+i));d.tgt=MN.map((_,i)=>gv('pt-'+i))}
+    else if(dept==='lowvoltage'){d.total=gv('lv-tot');d.inprogress=gv('lv-act');d.done=gv('lv-don');d.delayed=gv('lv-del')}
+    else if(dept==='maintenance'){d.total_contracts=gv('m-tot');d.renewed=gv('m-ren');d.open_tickets=gv('m-tkt');const r=gv('m-res');d.monthly.forEach(m=>m.response=r)}
+    else if(dept==='sales'){d.approved_count=gv('s-apc');d.approved_value=gv('s-apv');d.negotiating_count=gv('s-negc');d.negotiating_value=gv('s-negv');d.sent_count=gv('s-stc');d.sent_value=gv('s-stv');d.rejected_count=gv('s-rejc');d.rejected_value=gv('s-rejv')}
+    else if(dept==='safety'){d.hours=gv('sf-hrs');d.incidents=gv('sf-inc');d.cd=gv('sf-cd')/100;d.csat=gv('sf-csat')/100}
+    else if(dept==='finance'){d.monthly=MN.map((m,i)=>Object.assign({},d.monthly[i]||{},{m,rev:gv('fr-'+i),exp:gv('fe-'+i)}))}
+    else if(dept==='hr'){d.total=gv('hr-tot');d.training_avg=gv('hr-trn');d.hired=gv('hr-hrd');d.resigned=gv('hr-res');d.warnings=gv('hr-wrn')}
+    d._updated=new Date().toLocaleString('ar-SA');d._updatedBy=UM[CU]?.name||'—';
+    if(IS_LIVE)pushFB(dept);else toast('✅ تم الحفظ محلياً');
+    smsg('sm-'+dept,true,IS_LIVE?'🔥 تم الإرسال للجميع':'✅ محفوظ');
+  }catch(e){smsg('sm-'+dept,false,'❌ '+e.message)}
+}
+
+// ════════════════════════════════════════════
+// PAGE BUILDER
+// ════════════════════════════════════════════
+function buildPage(p){
+  switch(p){
+    case 'overview':return buildOverview();
+    case 'projects':return buildProjects();
+    case 'lowvoltage':return buildLV();
+    case 'maintenance':return buildMaint();
+    case 'sales':return buildSalesEnhanced();
+    case 'safety':return buildSafetyEnhanced();
+    case 'finance':return buildFinanceEnhanced();
+    case 'hr':return buildHREnhanced();
+    case 'data-projects':return buildForm('projects');
+    case 'data-lowvoltage':return buildForm('lowvoltage');
+    case 'data-maintenance':return buildForm('maintenance');
+    case 'data-sales':return buildForm('sales');
+    case 'data-safety':return buildForm('safety');
+    case 'data-finance':return buildForm('finance');
+    case 'data-hr':return buildForm('hr');
+    case 'data-all':return buildDataAll();
+    case 'admin':return buildAdmin();
+    default:return'';
+  }
+}
+
+// ════ OVERVIEW ════
+function buildOverview(){
+  const d=STORE;
+  const rev=d.finance.monthly.reduce((s,m)=>s+(m.rev||0),0);
+  const exp=d.finance.monthly.reduce((s,m)=>s+(m.exp||0),0);
+  const inj=Math.round(rev/d.finance.annual_target*100);
+  const projList=d.projects.list||[];
+  return `
+  <div class="wb">
+    <div class="wbt"><h2>مرحباً، <span>${UM[CU].name}</span> 👋</h2>
+    <p>لوحة القيادة الشاملة — رؤية متميزة | ISO 21500 | ISO 45001 | PMBOK 7th Edition</p></div>
+    <div class="wbk">
+      <div class="wbk-i"><div class="wv">${fmtM(rev)}</div><div class="wl">إيرادات ر.س</div></div>
+      <div class="wbk-i" style="background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.15)"><div class="wv" style="color:var(--gold2)">${inj}%</div><div class="wl">إنجاز السنوي</div></div>
+      <div class="wbk-i" style="background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.15)"><div class="wv" style="color:var(--green2)">${pctN(d.safety.csat)}</div><div class="wl">رضا العملاء</div></div>
+      <div class="wbk-i" style="background:rgba(139,92,246,.08);border-color:rgba(139,92,246,.15)"><div class="wv" style="color:var(--purple2)">${d.hr.total}</div><div class="wl">موظف</div></div>
+    </div>
+  </div>
+  <div class="sg">
+    <div class="sc rd"><div class="sci">⏰</div><div class="scl">مشاريع متأخرة</div><div class="scv">${projList.filter(p=>p.status==='متأخر').length}</div></div>
+    <div class="sc or"><div class="sci">⚡</div><div class="scl">في خطر</div><div class="scv">${projList.filter(p=>p.status==='في خطر').length}</div></div>
+    <div class="sc bl"><div class="sci">⚙️</div><div class="scl">قيد التنفيذ</div><div class="scv">${projList.filter(p=>p.status==='قيد التنفيذ').length}</div></div>
+    <div class="sc gr"><div class="sci">✅</div><div class="scl">مكتمل</div><div class="scv">${projList.filter(p=>p.status==='مكتمل').length}</div></div>
+    <div class="sc gd"><div class="sci">📄</div><div class="scl">عقود مجددة</div><div class="scv">${d.maintenance.renewed}</div><div class="scs">من ${d.maintenance.total_contracts}</div></div>
+    <div class="sc pu"><div class="sci">👥</div><div class="scl">الموظفون</div><div class="scv">${d.hr.total}</div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ch"><div class="ct">📈 الإيرادات والمنصرفات 2026</div></div><div class="cc"><canvas id="cOvRev"></canvas></div></div>
+    <div class="card"><div class="ch"><div class="ct">📊 حالة ${projList.length} مشروع</div></div><div class="cc"><canvas id="cOvDonut"></canvas></div></div>
+  </div>
+  <div class="g3">
+    <div class="card"><div class="ch"><div class="ct">🔧 الصيانة</div></div>
+      <div class="krow"><span class="kl">نسبة تجديد العقود</span><span class="kv" style="color:var(--orange2)">${pctN(d.maintenance.renewal_rate)}</span></div>
+      <div class="krow"><span class="kl">بلاغات مفتوحة</span><span class="kv" style="color:var(--orange2)">${d.maintenance.open_tickets}</span></div>
+      <div class="krow"><span class="kl">إجمالي العقود</span><span class="kv" style="color:var(--accent2)">${d.maintenance.total_contracts}</span></div>
+    </div>
+    <div class="card"><div class="ch"><div class="ct">💼 المبيعات</div></div>
+      <div class="krow"><span class="kl">عروض معتمدة</span><span class="kv" style="color:var(--green2)">${fmtM(d.sales.approved_value)} ر.س</span></div>
+      <div class="krow"><span class="kl">قيد التفاوض (${d.sales.negotiating_count})</span><span class="kv" style="color:var(--accent2)">${fmtM(d.sales.negotiating_value)} ر.س</span></div>
+      <div class="krow"><span class="kl">معدل التحويل</span><span class="kv" style="color:var(--gold2)">${pctN(d.sales.conversion_rate)}</span></div>
+    </div>
+    <div class="card"><div class="ch"><div class="ct">🦺 السلامة والجودة</div></div>
+      <div class="krow"><span class="kl">ساعات بلا إصابات</span><span class="kv" style="color:var(--green2)">${fmtM(d.safety.hours)}</span></div>
+      <div class="krow"><span class="kl">الدفاع المدني</span><span class="kv" style="color:var(--green2)">${pctN(d.safety.cd)}</span></div>
+      <div class="krow"><span class="kl">رضا العملاء CSAT</span><span class="kv" style="color:var(--green2)">${pctN(d.safety.csat)}</span></div>
+    </div>
+  </div>`;
+}
+
+// ════ PROJECTS VIEW ════
+function buildProjects(){
+  const d=STORE.projects,list=d.list||[];
+  const canEdit=CU==='admin'||CU==='projects';
+  const sb={'قيد التنفيذ':'b-bl','مكتمل':'b-gr','متأخر':'b-rd','في خطر':'b-or','تحت الإجراء':'b-pu'};
+  const rb={'منخفض':'b-gr','متوسط':'b-gd','عالٍ':'b-rd'};
+  const totalRev=d.rev.reduce((s,v)=>s+v,0),totalExp=d.exp.reduce((s,v)=>s+v,0);
+  return `
+  <div class="ph">
+    <div><div class="pt">🏗️ إدارة المشاريع والتركيبات</div><div class="ps">${updTag('projects')}</div></div>
+    ${canEdit?`<div style="display:flex;gap:8px"><button class="bb" onclick="openProjMod()">➕ إضافة مشروع</button></div>`:''}
+  </div>
+  <div class="sg">
+    <div class="sc rd"><div class="sci">⏰</div><div class="scl">متأخر</div><div class="scv">${list.filter(p=>p.status==='متأخر').length}</div></div>
+    <div class="sc or"><div class="sci">⚡</div><div class="scl">في خطر</div><div class="scv">${list.filter(p=>p.status==='في خطر').length}</div></div>
+    <div class="sc bl"><div class="sci">⚙️</div><div class="scl">قيد التنفيذ</div><div class="scv">${list.filter(p=>p.status==='قيد التنفيذ').length}</div></div>
+    <div class="sc gr"><div class="sci">✅</div><div class="scl">مكتمل</div><div class="scv">${list.filter(p=>p.status==='مكتمل').length}</div></div>
+    <div class="sc gd"><div class="sci">💵</div><div class="scl">قيمة المحفظة</div><div class="scv">${fmtM(list.reduce((s,p)=>s+(p.value||0),0))}</div><div class="scs">ر.س</div></div>
+    <div class="sc pu"><div class="sci">📊</div><div class="scl">هامش المحفظة</div><div class="scv">${pctN(d.portfolio_margin)}</div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ch"><div class="ct">📈 الإيرادات والمنصرفات الشهرية</div></div><div class="cc ccl"><canvas id="cProjRev"></canvas></div></div>
+    <div class="card"><div class="ch"><div class="ct">🎯 مقابل المستهدف السنوي (${fmtM(d.annual_target)} ر.س)</div></div><div class="cc ccl"><canvas id="cProjTgt"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="ch">
+      <div class="ct">📋 سجل المشاريع التفصيلي (${list.length} مشروع)</div>
+      <input class="srch" type="text" placeholder="🔍 بحث..." oninput="filterProjTable(this.value)" id="projSearch">
+    </div>
+    <div class="tw"><table id="projTable">
+      <thead><tr>
+        <th>#</th><th>المشروع / العميل</th><th>المدير</th>
+        <th>القيمة (ر.س)</th><th>التكلفة</th><th>الهامش</th>
+        <th>الإنجاز</th><th>CPI</th><th>SPI</th>
+        <th>المخاطر</th><th>الحالة</th>
+        ${canEdit?'<th>إجراء</th>':''}
+      </tr></thead>
+      <tbody id="projTbody">
+      ${list.map(p=>{
+        const margin=p.cost&&p.value?((p.value-p.cost)/p.value*100).toFixed(1):null;
+        const cpiC=p.cpi!=null?(p.cpi>=1?'var(--green2)':p.cpi>=0.8?'var(--gold2)':'var(--red2)'):null;
+        const spiC=p.spi!=null?(p.spi>=1?'var(--green2)':p.spi>=0.8?'var(--gold2)':'var(--red2)'):null;
+        const prog=Math.round((p.actual_pct||0)*100);
+        return '<tr>'+'<td style="color:var(--text3)">'+p.id+'</td>'+'<td><span style="font-weight:700">'+p.name+'</span>'+eBtn('name','projects',p.id,p.name||'','text',null)+'<div style="font-size:10px;color:var(--text3)">'+(p.client||'')+'</div></td>'+'<td style="color:var(--text2);font-size:11px">'+(p.manager||'—')+eBtn('manager','projects',p.id,p.manager||'','text',null)+'</td>'+'<td style="color:var(--accent2)">'+fmt(p.value)+eBtn('value','projects',p.id,p.value||0,'number',null)+'</td>'+'<td style="color:var(--text2)">'+(p.cost?fmt(p.cost):'—')+eBtn('cost','projects',p.id,p.cost||0,'number',null)+'</td>'+'<td>'+(margin!=null?('<span style="color:var(--green2)">'+margin+'%</span>'):'—')+'</td>'+'<td><div class="pb-wrap"><div class="pb-fill" style="width:'+prog+'%"></div></div> '+'<span style="font-size:10px;color:var(--text3)">'+prog+'%</span>'+eBtn('actual_pct','projects',p.id,prog,'number',null)+'</td>'+'<td>'+(p.cpi!=null?('<span style="color:'+cpiC+';font-weight:700">'+p.cpi.toFixed(2)+'</span>'):'—')+'</td>'+'<td>'+(p.spi!=null?('<span style="color:'+spiC+';font-weight:700">'+p.spi.toFixed(2)+'</span>'):'—')+'</td>'+'<td><span class="b '+(rb[p.risk]||'b-bl')+'">'+(p.risk||'—')+'</span>'+eBtn('risk','projects',p.id,p.risk||'متوسط','select',R_OPTS)+'</td>'+'<td><span class="b '+(sb[p.status]||'b-bl')+'">'+(p.status||'—')+'</span>'+eBtn('status','projects',p.id,p.status||'قيد التنفيذ','select',S_OPTS)+'</td>'+'<td><div style="display:flex;gap:5px">'+'<button onclick="openProjMod('+p.id+')" style="background:rgba(14,165,233,.1);border:1px solid rgba(14,165,233,.2);border-radius:6px;padding:3px 9px;color:var(--accent2);font-family:Cairo;font-size:11px;cursor:pointer">✏️</button>'+'<button onclick="deleteProj('+p.id+')" style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:6px;padding:3px 9px;color:var(--red2);font-family:Cairo;font-size:11px;cursor:pointer">🗑️</button>'+'</div></td>'+'</tr>';
+      }).join('')}
+      </tbody>
+    </table></div>
+  </div>`;
+}
+
+function filterProjTable(q){
+  const rows=document.querySelectorAll('#projTbody tr');
+  rows.forEach(r=>{r.style.display=q?r.textContent.includes(q)?'':'none':''});
+}
+
+// ════ LOW VOLTAGE ════
+function buildLV(){
+  const d=STORE.lowvoltage,list=d.list||[];
+  const sb={'مكتمل':'b-gr','متأخر':'b-rd','في خطر':'b-or','قيد التنفيذ':'b-bl'};
+  return `
+  <div class="ph"><div><div class="pt">⚡ إدارة التيار الخفيف</div><div class="ps">${updTag('lowvoltage')}</div></div></div>
+  <div class="sg">
+    <div class="sc bl"><div class="sci">⚙️</div><div class="scl">قيد التنفيذ</div><div class="scv">${d.inprogress||0}</div></div>
+    <div class="sc gr"><div class="sci">✅</div><div class="scl">مكتمل</div><div class="scv">${d.done||0}</div></div>
+    <div class="sc rd"><div class="sci">⏰</div><div class="scl">متأخر / في خطر</div><div class="scv">${d.delayed||0}</div></div>
+    <div class="sc gd"><div class="sci">💵</div><div class="scl">قيمة المحفظة</div><div class="scv">${fmtM(d.portfolio_value)}</div><div class="scs">ر.س</div></div>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="ct">📋 سجل مشاريع التيار الخفيف</div></div>
+    <div class="tw"><table><thead><tr><th>#</th><th>المشروع</th><th>المدير</th><th>نوع النظام</th><th>القيمة</th><th>التكلفة</th><th>الإنجاز</th><th>CPI</th><th>المخاطر</th><th>الحالة</th></tr></thead>
+    <tbody>${list.map((p,i)=>{
+      const prog=Math.round((p.actual_pct||0)*100);
+      const cpiC=p.cpi!=null?(p.cpi>=1?'var(--green2)':p.cpi>=0.8?'var(--gold2)':'var(--red2)'):null;
+      return `<tr><td>${i+1}</td><td style="font-weight:700">${p.name}</td><td style="color:var(--text2)">${p.manager}</td>
+        <td><span class="b b-bl">${p.type}</span></td>
+        <td style="color:var(--accent2)">${fmt(p.value)}</td><td style="color:var(--text2)">${p.cost?fmt(p.cost):'—'}</td>
+        <td><div class="pb-wrap"><div class="pb-fill" style="width:${prog}%"></div></div> <span style="font-size:10px;color:var(--text3)">${prog}%</span></td>
+        <td>${p.cpi!=null?`<span style="color:${cpiC};font-weight:700">${p.cpi.toFixed(2)}</span>`:'—'}</td>
+        <td><span class="b ${{منخفض:'b-gr',متوسط:'b-gd','عالٍ':'b-rd'}[p.risk]||'b-bl'}">${p.risk}</span></td>
+        <td><span class="b ${sb[p.status]||'b-bl'}">${p.status}</span></td></tr>`;
+    }).join('')}</tbody></table></div>
+  </div>`;
+}
+
+// ════ MAINTENANCE ════
+function buildMaint(){
+  const d=STORE.maintenance;
+  const contracts=d.contracts||[];
+  const monthly=d.monthly||[];
+  return `
+  <div class="ph"><div><div class="pt">🔧 إدارة الصيانة والعقود</div><div class="ps">${updTag('maintenance')}</div></div></div>
+  <div class="sg">
+    <div class="sc or"><div class="sci">📄</div><div class="scl">نسبة التجديد</div><div class="scv">${pctN(d.renewal_rate)}</div><div class="scs">${d.renewed} من ${d.total_contracts}</div></div>
+    <div class="sc rd"><div class="sci">🔔</div><div class="scl">بلاغات مفتوحة</div><div class="scv">${d.open_tickets}</div></div>
+    <div class="sc bl"><div class="sci">📋</div><div class="scl">إجمالي العقود</div><div class="scv">${d.total_contracts}</div></div>
+    <div class="sc gd"><div class="sci">🛠️</div><div class="scl">متوسط الصيانة الوقائية</div><div class="scv">${pctN(monthly.reduce((s,m)=>s+m.ppm,0)/monthly.length)}</div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ch"><div class="ct">📈 البلاغات الشهرية</div></div><div class="cc"><canvas id="cMaintBar"></canvas></div></div>
+    <div class="card"><div class="ch"><div class="ct">📊 متوسط الاستجابة ورضا العملاء</div></div><div class="cc"><canvas id="cMaintLine"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="ct">📋 سجل العقود (${contracts.length} عقد)</div></div>
+    <div class="tw"><table><thead><tr><th>#</th><th>العميل</th><th>نوع العقد</th><th>القيمة (ر.س)</th><th>الحالة</th><th>البلاغات</th><th>الاستجابة (س)</th><th>الصيانة الوقائية</th><th>التقييم</th></tr></thead>
+    <tbody>${contracts.map((c,i)=>{
+      const sc={نشط:'b-bl',مجدد:'b-gr'}[c.status]||'b-gd';
+      const rc={ممتاز:'b-gr',جيد:'b-bl',مقبول:'b-or'}[c.rating]||'b-bl';
+      var sc2={نشط:'b-bl',مجدد:'b-gr'}[c.status]||'b-gd';
+      var rc2={ممتاز:'b-gr',جيد:'b-bl',مقبول:'b-or'}[c.rating]||'b-bl';
+      var tC=c.tickets>0?'var(--orange2)':'var(--green2)';
+      var rC=c.response<=3?'var(--green2)':'var(--orange2)';
+      var pC=c.ppm>=0.9?'var(--green2)':'var(--orange2)';
+      return '<tr><td>'+(i+1)+'</td><td style="font-weight:700">'+c.name+eBtn('name','maintenance',i,c.name||'','text',null)+'</td>'
+        +'<td style="color:var(--text2)">'+c.type+'</td>'
+        +'<td style="color:var(--accent2)">'+fmt(c.value)+eBtn('value','maintenance',i,c.value||0,'number',null)+'</td>'
+        +'<td><span class="b '+sc2+'">'+c.status+'</span>'+eBtn('status','maintenance',i,c.status||'نشط','select',MAINT_S)+'</td>'
+        +'<td style="color:'+tC+'">'+c.tickets+eBtn('tickets','maintenance',i,c.tickets||0,'number',null)+'</td>'
+        +'<td style="color:'+rC+'">'+c.response+eBtn('response','maintenance',i,c.response||0,'number',null)+'</td>'
+        +'<td><span style="color:'+pC+'">'+pctN(c.ppm)+'</span>'+eBtn('ppm','maintenance',i,Math.round((c.ppm||0)*100),'number',null)+'</td>'
+        +'<td><span class="b '+rc2+'">'+c.rating+'</span>'+eBtn('rating','maintenance',i,c.rating||'جيد','select',MAINT_R)+'</td></tr>';;
+    }).join('')}</tbody></table></div>
+  </div>`;
+}
+
+// ════ SALES ════
+function buildSales(){
+  const d=STORE.sales,pipeline=d.pipeline||[];
+  const sc={'عرض معتمد':'b-gr','قيد التفاوض':'b-bl','مُرسَل':'b-gd','مرفوض':'b-rd'};
+  return `
+  <div class="ph"><div><div class="pt">💼 إدارة المبيعات والتسويق</div><div class="ps">${updTag('sales')}</div></div></div>
+  <div class="sg">
+    <div class="sc gr"><div class="sci">✅</div><div class="scl">عروض معتمدة</div><div class="scv">${d.approved_count}</div><div class="scs">${fmtM(d.approved_value)} ر.س</div></div>
+    <div class="sc bl"><div class="sci">🤝</div><div class="scl">قيد التفاوض</div><div class="scv">${d.negotiating_count}</div><div class="scs">${fmtM(d.negotiating_value)} ر.س</div></div>
+    <div class="sc gd"><div class="sci">📤</div><div class="scl">مُرسَلة</div><div class="scv">${d.sent_count}</div><div class="scs">${fmtM(d.sent_value)} ر.س</div></div>
+    <div class="sc rd"><div class="sci">❌</div><div class="scl">مرفوضة</div><div class="scv">${d.rejected_count}</div><div class="scs">${fmtM(d.rejected_value)} ر.س</div></div>
+    <div class="sc cy"><div class="sci">📊</div><div class="scl">معدل التحويل</div><div class="scv">${pctN(d.conversion_rate)}</div></div>
+    <div class="sc pu"><div class="sci">💰</div><div class="scl">إجمالي الأنابيب</div><div class="scv">${fmtM(d.approved_value+d.negotiating_value+d.sent_value)}</div><div class="scs">ر.س</div></div>
+  </div>
+  <div class="card"><div class="ch"><div class="ct">📊 توزيع خط الأنابيب</div></div><div class="cc"><canvas id="cSalesDonut"></canvas></div></div>
+  <div class="card">
+    <div class="ch"><div class="ct">📋 سجل العروض والفرص (${pipeline.length} عرض)</div></div>
+    <div class="tw"><table><thead><tr><th>#</th><th>العميل</th><th>القسم</th><th>الخدمة</th><th>القيمة (ر.س)</th><th>الاحتمالية</th><th>المنافس</th><th>المسؤول</th><th>الحالة</th></tr></thead>
+    <tbody>${pipeline.map(p=>{
+      const pc=p.prob>=0.7?'var(--green2)':p.prob>=0.4?'var(--gold2)':'var(--red2)';
+      var pc2=p.prob>=0.7?'var(--green2)':p.prob>=0.4?'var(--gold2)':'var(--red2)';
+      var ss2={'عرض معتمد':'b-gr','قيد التفاوض':'b-bl','مُرسَل':'b-gd','مرفوض':'b-rd'}[p.status]||'b-bl';
+      return '<tr><td>'+p.id+'</td><td style="font-weight:700">'+p.client+eBtn('client','sales',p.id,p.client||'','text',null)+'</td>'
+        +'<td style="color:var(--text3)">'+p.dept+'</td>'
+        +'<td style="font-size:11px;color:var(--text2)">'+p.service+eBtn('service','sales',p.id,p.service||'','text',null)+'</td>'
+        +'<td style="color:var(--accent2)">'+fmt(p.value)+eBtn('value','sales',p.id,p.value||0,'number',null)+'</td>'
+        +'<td><span style="color:'+pc2+';font-weight:700">'+Math.round(p.prob*100)+'%</span>'+eBtn('prob','sales',p.id,Math.round(p.prob*100),'number',null)+'</td>'
+        +'<td style="color:var(--text3);font-size:11px">'+(p.competitor||'—')+eBtn('competitor','sales',p.id,p.competitor||'','text',null)+'</td>'
+        +'<td style="color:var(--text2);font-size:11px">'+p.owner+eBtn('owner','sales',p.id,p.owner||'','text',null)+'</td>'
+        +'<td><span class="b '+ss2+'">'+p.status+'</span>'+eBtn('status','sales',p.id,p.status||'مُرسَل','select',SALE_S)+'</td></tr>';;
+    }).join('')}</tbody></table></div>
+  </div>`;
+}
+
+// ════ SAFETY ════
+function buildSafety(){
+  const d=STORE.safety,monthly=d.monthly||[];
+  const incidents=d.incidents_log||[];
+  return `
+  <div class="ph"><div><div class="pt">🦺 إدارة السلامة والجودة (ISO 45001)</div><div class="ps">${updTag('safety')}</div></div></div>
+  <div class="sg">
+    <div class="sc gr"><div class="sci">⏱️</div><div class="scl">ساعات بلا إصابات LTI</div><div class="scv">${fmtM(d.hours)}</div><div class="scs">الهدف: 2,000+</div></div>
+    <div class="sc ${d.incidents===0?'gr':'rd'}"><div class="sci">🚨</div><div class="scl">حوادث الشهر</div><div class="scv">${d.incidents}</div><div class="scs">الهدف: صفر</div></div>
+    <div class="sc bl"><div class="sci">🚒</div><div class="scl">اجتياز الدفاع المدني</div><div class="scv">${pctN(d.cd)}</div><div class="scs">الهدف: 100%</div></div>
+    <div class="sc gd"><div class="sci">😊</div><div class="scl">رضا العملاء CSAT</div><div class="scv">${pctN(d.csat)}</div><div class="scs">الهدف: 90%+</div></div>
+    <div class="sc gr"><div class="sci">0️⃣</div><div class="scl">حوادث LTI</div><div class="scv">${d.lti||0}</div><div class="scs">Lost Time Injury</div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ch"><div class="ct">📊 ساعات العمل الشهرية والحوادث</div></div><div class="cc"><canvas id="cSafetyBar"></canvas></div></div>
+    <div class="card"><div class="ch"><div class="ct">📈 نسبة اجتياز الدفاع المدني شهرياً</div></div><div class="cc"><canvas id="cSafetyLine"></canvas></div></div>
+  </div>
+  <div class="card"><div class="ch"><div class="ct">📋 سجل الأداء الشهري</div></div>
+    <div class="tw"><table><thead><tr><th>الشهر</th><th>ساعات العمل</th><th>الحوادث</th><th>LTI</th><th>الدفاع المدني</th><th>ساعات التدريب</th><th>TRIFR</th><th>الحالة</th></tr></thead>
+    <tbody>${monthly.map(function(m,mi){'<tr><td style="font-weight:700">'+m.m+'</td>'
+          +'<td style="color:var(--accent2)">'+fmtM(m.hours)+eBtn('hours','safety',mi,m.hours||0,'number',null)+'</td>'
+          +'<td style="color:'+(m.incidents>0?'var(--orange2)':'var(--green2)')+'">'+m.incidents+eBtn('incidents','safety',mi,m.incidents||0,'number',null)+'</td>'
+          +'<td style="color:var(--green2)">'+m.lti+'</td>'
+          +'<td style="color:'+(m.cd>=0.97?'var(--green2)':'var(--gold2)')+'">'+pctN(m.cd)+eBtn('cd','safety',mi,Math.round((m.cd||0)*100),'number',null)+'</td>'
+          +'<td>'+m.training+eBtn('training','safety',mi,m.training||0,'number',null)+'</td>'
+          +'<td style="color:'+(m.trifr===0?'var(--green2)':'var(--orange2)')+'">'+m.trifr.toFixed(2)+'</td>'
+          +'<td>'+m.status+'</td></tr>'}).join('')}</tbody></table></div>
+  </div>
+  ${incidents.filter(i=>i.desc).length>0?`<div class="card"><div class="ch"><div class="ct">📌 سجل الحوادث</div></div>
+    <div class="tw"><table><thead><tr><th>الشهر</th><th>وصف الحادث</th><th>النوع</th><th>الموقع</th><th>الإجراء</th><th>الحالة</th></tr></thead>
+    <tbody>${incidents.filter(i=>i.desc).map(i=>`<tr><td>${i.month}</td><td>${i.desc}</td><td><span class="b b-or">${i.type||'—'}</span></td><td style="color:var(--text2)">${i.location||'—'}</td><td style="font-size:11px;color:var(--text2)">${i.action||'—'}</td><td><span class="b ${i.status==='مغلق'?'b-gr':'b-rd'}">${i.status||'—'}</span></td></tr>`).join('')}</tbody></table></div></div>`:''}`;
+}
+
+// ════ FINANCE ════
+function buildFinance(){
+  const d=STORE.finance,monthly=d.monthly||[],depts=d.dept_comparison||[];
+  return `
+  <div class="ph"><div><div class="pt">💰 الإدارة المالية</div><div class="ps">${updTag('finance')}</div></div></div>
+  <div class="sg">
+    <div class="sc gr"><div class="sci">💵</div><div class="scl">إجمالي الإيرادات</div><div class="scv">${fmtM(d.total_revenue)}</div><div class="scs">ر.س 2026</div></div>
+    <div class="sc rd"><div class="sci">📤</div><div class="scl">إجمالي المنصرفات</div><div class="scv">${fmtM(d.total_expenses)}</div></div>
+    <div class="sc gd"><div class="sci">💎</div><div class="scl">صافي الربح</div><div class="scv">${fmtM(d.total_revenue-d.total_expenses)}</div></div>
+    <div class="sc bl"><div class="sci">📊</div><div class="scl">هامش الربح الإجمالي</div><div class="scv">${pctN(d.gross_margin)}</div><div class="scs">الهدف: 20%+</div></div>
+    <div class="sc pu"><div class="sci">🎯</div><div class="scl">إنجاز المستهدف</div><div class="scv">${Math.round(d.total_revenue/d.annual_target*100)}%</div><div class="scs">${fmtM(d.annual_target)} ر.س</div></div>
+    <div class="sc cy"><div class="sci">💳</div><div class="scl">المنصرفات المتوقعة</div><div class="scv">${fmtM(d.planned_expenses)}</div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ch"><div class="ct">📈 التدفق النقدي الشهري 2026</div></div><div class="cc ccl"><canvas id="cFinBar"></canvas></div></div>
+    <div class="card"><div class="ch"><div class="ct">📊 هامش الربح الشهري</div></div><div class="cc ccl"><canvas id="cFinMargin"></canvas></div></div>
+  </div>
+  <div class="card"><div class="ch"><div class="ct">🏢 مقارنة الأقسام: المستهدف مقابل الفعلي</div></div>
+    <div class="tw"><table><thead><tr><th>القسم</th><th>المستهدف (ر.س)</th><th>الفعلي (ر.س)</th><th>الفارق (ر.س)</th><th>نسبة الإنجاز</th><th>التقييم</th></tr></thead>
+    <tbody>${depts.map(r=>`<tr><td style="font-weight:700">${r.dept}</td>
+      <td style="color:var(--text2)">${fmt(r.target)}</td>
+      <td style="color:var(--accent2)">${fmt(r.actual)}</td>
+      <td style="color:${r.diff>=0?'var(--green2)':'var(--red2)'}">${fmt(r.diff)}</td>
+      <td><span style="color:${r.pct>=0.9?'var(--green2)':r.pct>=0.7?'var(--gold2)':'var(--red2)'};font-weight:700">${(r.pct*100).toFixed(1)}%</span></td>
+      <td>${r.rating}</td></tr>`).join('')}</tbody></table></div>
+  </div>
+  <div class="card"><div class="ch"><div class="ct">📋 التفاصيل الشهرية</div></div>
+    <div class="tw"><table><thead><tr><th>الشهر</th><th>الإيرادات</th><th>المنصرفات</th><th>صافي التدفق</th><th>التراكمي</th><th>المستحقات</th><th>نسبة التحصيل</th><th>هامش الربح</th><th>الحالة</th></tr></thead>
+    <tbody>${monthly.map(function(m,mi){'<tr><td style="font-weight:700">'+m.m+'</td>'
+          +'<td style="color:var(--green2)">'+fmt(m.rev)+eBtn('rev','finance',mi,m.rev||0,'number',null)+'</td>'
+          +'<td style="color:var(--red2)">'+fmt(m.exp)+eBtn('exp','finance',mi,m.exp||0,'number',null)+'</td>'
+          +'<td style="color:var(--gold2)">'+fmt(m.net)+'</td>'
+          +'<td style="color:var(--accent2)">'+fmt(m.cumulative)+'</td>'
+          +'<td style="color:var(--text2)">'+fmt(m.receivables)+'</td>'
+          +'<td style="color:'+(m.collect_rate>=0.85?'var(--green2)':'var(--orange2)')+'">'+((m.collect_rate||0)*100).toFixed(1)+'%</td>'
+          +'<td style="color:'+(m.margin>=0.2?'var(--green2)':'var(--orange2)')+'">'+((m.margin||0)*100).toFixed(1)+'%</td>'
+          +'<td>'+m.status+'</td></tr>'}).join('')}</tbody></table></div>
+  </div>`;
+}
+
+// ════ HR ════
+function buildHR(){
+  const d=STORE.hr,emps=d.employees||[],depts=d.dept_summary||[];
+  return `
+  <div class="ph"><div><div class="pt">👥 إدارة الموارد البشرية (ISO 30414)</div><div class="ps">${updTag('hr')}</div></div></div>
+  <div class="sg">
+    <div class="sc bl"><div class="sci">👥</div><div class="scl">إجمالي الموظفين</div><div class="scv">${d.total}</div></div>
+    <div class="sc gd"><div class="sci">📚</div><div class="scl">متوسط ساعات التدريب</div><div class="scv">${d.training_avg}</div><div class="scs">ساعة/سنة</div></div>
+    <div class="sc gr"><div class="sci">📈</div><div class="scl">التعيينات</div><div class="scv">+${d.hired}</div></div>
+    <div class="sc or"><div class="sci">📉</div><div class="scl">الاستقالات</div><div class="scv">-${d.resigned}</div></div>
+    <div class="sc rd"><div class="sci">⚠️</div><div class="scl">موظفون بإنذارات</div><div class="scv">${d.warnings}</div></div>
+    <div class="sc pu"><div class="sci">📅</div><div class="scl">متوسط الحضور</div><div class="scv">${pctN(d.attendance_avg)}</div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ch"><div class="ct">📊 ملخص الأقسام</div></div><div class="cc"><canvas id="cHRDept"></canvas></div></div>
+    <div class="card"><div class="ch"><div class="ct">📈 التعيينات والاستقالات الشهرية</div></div><div class="cc"><canvas id="cHRMonth"></canvas></div></div>
+  </div>
+  <div class="card"><div class="ch"><div class="ct">🏢 ملخص الأقسام</div></div>
+    <div class="tw"><table><thead><tr><th>القسم</th><th>العدد</th><th>متوسط التقييم</th><th>ساعات التدريب</th><th>متوسط الحضور</th><th>إنذارات</th><th>متوسط سنوات الخدمة</th></tr></thead>
+    <tbody>${depts.map(r=>`<tr>
+      <td style="font-weight:700">${r.dept}</td>
+      <td style="color:var(--accent2)">${r.count}</td>
+      <td style="color:${r.avg_rating>=4?'var(--green2)':r.avg_rating>=3?'var(--gold2)':'var(--orange2)'};font-weight:700">${r.avg_rating}</td>
+      <td style="color:var(--accent2)">${r.total_training}</td>
+      <td style="color:${r.avg_attendance>=0.95?'var(--green2)':'var(--orange2)'}">${(r.avg_attendance*100).toFixed(1)}%</td>
+      <td style="color:${r.warnings>0?'var(--orange2)':'var(--green2)'}">${r.warnings}</td>
+      <td style="color:var(--text2)">${r.avg_years}</td></tr>`).join('')}</tbody></table></div>
+  </div>
+  <div class="card"><div class="ch"><div class="ct">👤 سجل الموظفين (${emps.length} موظف)</div>
+    <input class="srch" type="text" placeholder="🔍 بحث..." oninput="filterEmpTable(this.value)"></div>
+    <div class="tw"><table id="empTable"><thead><tr><th>#</th><th>الموظف</th><th>القسم</th><th>المسمى</th><th>ساعات التدريب</th><th>التقييم</th><th>الحضور</th><th>الإنذارات</th><th>سنوات الخدمة</th><th>الحالة</th></tr></thead>
+    <tbody>${emps.map(e=>{
+      const wc=e.warnings===0?'var(--green2)':e.warnings===1?'var(--gold2)':'var(--red2)';
+      const sc=e.status?.includes('ممتاز')?'b-gr':e.status?.includes('جيد جداً')?'b-bl':e.status?.includes('جيد')?'b-bl':e.status?.includes('تحذير')?'b-gd':e.status?.includes('تطوير')?'b-or':'b-bl';
+      var wc2=e.warnings===0?'var(--green2)':e.warnings===1?'var(--gold2)':'var(--red2)';
+      var sc3=e.status&&e.status.includes('ممتاز')?'b-gr':e.status&&e.status.includes('جيد')?'b-bl':e.status&&e.status.includes('تحذير')?'b-gd':e.status&&e.status.includes('تطوير')?'b-or':'b-bl';
+      var aC=e.attendance>=0.95?'var(--green2)':'var(--orange2)';
+      return '<tr><td>'+e.id+'</td>'
+        +'<td style="font-weight:700">'+e.name+eBtn('name','hr',e.id,e.name||'','text',null)+'</td>'
+        +'<td style="color:var(--text3)">'+e.dept+'</td>'
+        +'<td style="font-size:11px;color:var(--text2)">'+e.title+eBtn('title','hr',e.id,e.title||'','text',null)+'</td>'
+        +'<td style="color:var(--accent2)">'+e.training+' س'+eBtn('training','hr',e.id,e.training||0,'number',null)+'</td>'
+        +'<td style="font-size:11px">'+e.rating+eBtn('rating','hr',e.id,e.rating||'','select',RAT_OPTS)+'</td>'
+        +'<td style="color:'+aC+'">'+((e.attendance||0)*100).toFixed(0)+'%'+eBtn('attendance','hr',e.id,Math.round((e.attendance||0)*100),'number',null)+'</td>'
+        +'<td style="color:'+wc2+';font-weight:700">'+e.warnings+eBtn('warnings','hr',e.id,e.warnings||0,'number',null)+'</td>'
+        +'<td style="color:var(--text2)">'+e.years+'</td>'
+        +'<td><span class="b '+sc3+'">'+(e.status||'—')+'</span></td></tr>';;
+    }).join('')}</tbody></table></div>
+  </div>`;
+}
+
+function filterEmpTable(q){document.querySelectorAll('#empTable tbody tr').forEach(r=>{r.style.display=q?r.textContent.includes(q)?'':'none':''})}
+
+// ════ DATA ENTRY FORMS ════
+function buildForm(dept){
+  const d=STORE[dept];
+  const upd=d._updated?`<span style="font-size:11px;color:var(--green2)">✅ ${d._updated} — ${d._updatedBy}</span>`:`<span style="font-size:11px;color:var(--text3)">⏳ لم يتم إدخال بيانات بعد</span>`;
+  const tip=`<div style="background:rgba(14,165,233,.07);border:1px solid rgba(14,165,233,.15);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--accent2);margin-bottom:13px">💡 عدّل الأرقام ثم اضغط حفظ ${IS_LIVE?'<span style="color:var(--green2)">🔥 تُرسل للجميع فوراً</span>':'<span style="color:var(--gold2)">⚡ محلي</span>'}</div>`;
+  let form='';
+  if(dept==='projects') form=`
+    <div class="ds"><div class="dt">🎯 الأهداف والبيانات المالية</div><div class="dg">
+      ${inp('p-tgt','المستهدف السنوي (ر.س)',d.annual_target||37500000)}
+    </div></div>
+    <div class="ds"><div class="dt">💵 الإيرادات الشهرية (ر.س)</div><div class="dg">${MN.map((m,i)=>inp('pr-'+i,m,(d.rev||[])[i]||0)).join('')}</div></div>
+    <div class="ds"><div class="dt">📤 المنصرفات الشهرية (ر.س)</div><div class="dg">${MN.map((m,i)=>inp('pe-'+i,m,(d.exp||[])[i]||0)).join('')}</div></div>
+    <div class="ds"><div class="dt">🎯 المستهدف الشهري (ر.س)</div><div class="dg">${MN.map((m,i)=>inp('pt-'+i,m,(d.tgt||[])[i]||0)).join('')}</div></div>`;
+  else if(dept==='lowvoltage') form=`
+    <div class="ds"><div class="dt">📊 مؤشرات المشاريع</div><div class="dg">
+      ${inp('lv-tot','إجمالي المشاريع',d.total)}${inp('lv-act','قيد التنفيذ',d.inprogress)}
+      ${inp('lv-don','مكتمل',d.done)}${inp('lv-del','متأخر / في خطر',d.delayed)}</div></div>`;
+  else if(dept==='maintenance') form=`
+    <div class="ds"><div class="dt">📄 مؤشرات العقود</div><div class="dg">
+      ${inp('m-tot','إجمالي العقود',d.total_contracts)}${inp('m-ren','العقود المجددة',d.renewed)}
+      ${inp('m-tkt','البلاغات المفتوحة',d.open_tickets)}${inp('m-res','متوسط وقت الاستجابة (ساعة)',2.8)}</div></div>`;
+  else if(dept==='sales') form=`
+    <div class="ds"><div class="dt">✅ عروض معتمدة</div><div class="dg">${inp('s-apv','القيمة (ر.س)',d.approved_value)}${inp('s-apc','العدد',d.approved_count)}</div></div>
+    <div class="ds"><div class="dt">🤝 قيد التفاوض</div><div class="dg">${inp('s-negv','القيمة (ر.س)',d.negotiating_value)}${inp('s-negc','العدد',d.negotiating_count)}</div></div>
+    <div class="ds"><div class="dt">📤 مُرسَلة & ❌ مرفوضة</div><div class="dg">
+      ${inp('s-stv','قيمة مُرسَلة',d.sent_value)}${inp('s-stc','عدد مُرسَلة',d.sent_count)}
+      ${inp('s-rejv','قيمة مرفوضة',d.rejected_value)}${inp('s-rejc','عدد مرفوضة',d.rejected_count)}</div></div>`;
+  else if(dept==='safety') form=`
+    <div class="ds"><div class="dt">🛡️ مؤشرات السلامة</div><div class="dg">
+      ${inp('sf-hrs','ساعات بدون إصابات',d.hours)}${inp('sf-inc','الحوادث الشهرية',d.incidents)}
+      ${inp('sf-cd','الدفاع المدني %',Math.round((d.cd||0)*100))}${inp('sf-csat','رضا العملاء CSAT %',Math.round((d.csat||0)*100))}</div></div>`;
+  else if(dept==='finance') form=`
+    <div class="ds"><div class="dt">💵 الإيرادات الشهرية (ر.س)</div><div class="dg">${MN.map((m,i)=>inp('fr-'+i,m,(d.monthly[i]?.rev)||0)).join('')}</div></div>
+    <div class="ds"><div class="dt">📤 المنصرفات الشهرية (ر.س)</div><div class="dg">${MN.map((m,i)=>inp('fe-'+i,m,(d.monthly[i]?.exp)||0)).join('')}</div></div>`;
+  else if(dept==='hr') form=`
+    <div class="ds"><div class="dt">👥 مؤشرات الموارد البشرية</div><div class="dg">
+      ${inp('hr-tot','إجمالي الموظفين',d.total)}${inp('hr-trn','متوسط ساعات التدريب',d.training_avg)}
+      ${inp('hr-hrd','التعيينات',d.hired)}${inp('hr-res','الاستقالات',d.resigned)}
+      ${inp('hr-wrn','الإنذارات',d.warnings)}</div></div>`;
+  return `<div class="ph"><div><div class="pt">${PL['data-'+dept]||''}</div><div class="ps">${upd}</div></div></div>${tip}${form}${srow(dept)}`;
+}
+
+// ════ DATA ALL ════
+function buildDataAll(){
+  const tabs=DEPTS.map((d,i)=>`<button class="fb${i===0?' active':''}" id="adt-${d}" onclick="swAD('${d}')">${(PL['data-'+d]||d).replace('📝 ','')}</button>`).join('');
+  return `<div class="ph"><div><div class="pt">📝 إدخال بيانات جميع الإدارات</div><div class="ps">Admin</div></div></div>
+  <div class="atabs">${tabs}</div><div id="adf">${buildForm('projects')}</div>`;
+}
+function swAD(d){DEPTS.forEach(x=>{const b=document.getElementById('adt-'+x);if(b)b.classList.toggle('active',x===d)});const fc=document.getElementById('adf');if(fc)fc.innerHTML=buildForm(d)}
+
+// ════ ADMIN PANEL ════
+function buildAdmin(){
+  const pws=allPW();
+  const noPass=Object.keys(UM).filter(k=>!hasPW(k)).length;
+  const userCards=Object.entries(UM).map(([k,u])=>{
+    const pages=getPG(k);const hasPwd=hasPW(k);
+    return `<div style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:13px;margin-bottom:9px">
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px">
+        <div style="width:34px;height:34px;border-radius:50%;background:${u.color};display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff">${u.icon}</div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:800">${u.name}</div><div style="font-size:10px;color:var(--text3)">${u.role}</div></div>
+        <span class="b ${hasPwd?'b-gr':'b-rd'}">${hasPwd?'✓ مُضبطة':'⚠️ فارغة'}</span>
+        <button onclick="openPwMod(false,'${k}')" style="background:rgba(14,165,233,.1);border:1px solid rgba(14,165,233,.2);border-radius:6px;padding:3px 9px;color:var(--accent2);font-family:Cairo;font-size:11px;cursor:pointer">🔑</button>
+        ${hasPwd?`<button onclick="if(confirm('مسح؟')){delPW('${k}');toast('✅ تم');refresh()}" style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:6px;padding:3px 9px;color:var(--red2);font-family:Cairo;font-size:11px;cursor:pointer">🗑️</button>`:''}
+      </div>
+      <div style="font-size:11px;font-weight:700;color:var(--text3);margin-bottom:7px;text-transform:uppercase;letter-spacing:.4px">الصفحات المتاحة</div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px">
+        ${Object.keys(PL).map(p=>`<label style="display:inline-flex;align-items:center;gap:3px;font-size:11px;cursor:pointer;padding:3px 7px;border-radius:5px;${pages.includes(p)?'background:rgba(14,165,233,.12);color:var(--accent2)':'background:var(--bg2);color:var(--text3)'}">
+          <input type="checkbox" ${pages.includes(p)?'checked':''} onchange="tgPerm('${k}','${p}',this.checked)" style="width:12px;height:12px;accent-color:var(--accent)">
+          ${(PL[p]||p).replace(/^[^\u0600-\u06FFa-zA-Z]*/,'').trim().split(' ')[0]}
+        </label>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+
+  const updateLog=DEPTS.filter(d=>STORE[d]._updated).map(d=>`<tr><td style="padding:7px 10px">${(PL['data-'+d]||d).replace('📝 ','')}</td><td style="padding:7px 10px;color:var(--accent2)">${STORE[d]._updatedBy}</td><td style="padding:7px 10px;color:var(--text2)">${STORE[d]._updated}</td></tr>`).join('');
+
+  return `
+  <div class="ph"><div><div class="pt">⚙️ Admin Panel</div><div class="ps">إدارة كاملة للنظام</div></div></div>
+  ${noPass>0?`<div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:9px;padding:11px 15px;margin-bottom:14px;font-size:13px;color:var(--gold2)">⚠️ <b>${noPass} مستخدم</b> بدون كلمة مرور</div>`:''}
+  <div class="card">
+    <div class="ch"><div class="ct">${IS_LIVE?'🔥 Firebase متصل':'⚡ محلي'}</div></div>
+    <div class="krow"><span class="kl">حالة الاتصال</span><span class="kv" style="color:${IS_LIVE?'var(--green2)':'var(--gold2)'}">${IS_LIVE?'🟢 Firebase نشط':'⚡ وضع محلي'}</span></div>
+    <div class="krow"><span class="kl">المشروع</span><span class="kv" style="color:var(--accent2);font-size:12px">roya-dashboard-68b41</span></div>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="ct">🔐 صلاحيات وكلمات مرور المستخدمين</div>
+      <button onclick="if(confirm('إعادة تعيين جميع الصلاحيات؟')){localStorage.removeItem('${K_PG}');if(IS_LIVE&&DB)DB.ref('royah_config/pages').remove();toast('✅ تم');refresh()}" class="rb" style="font-size:11px;padding:4px 11px">↺ إعادة تعيين</button>
+    </div>
+    ${userCards}
+  </div>
+  ${updateLog?`<div class="card"><div class="ch"><div class="ct">📅 سجل التحديثات</div></div>
+    <div class="tw"><table><thead><tr><th>الإدارة</th><th>بواسطة</th><th>التاريخ</th></tr></thead><tbody>${updateLog}</tbody></table></div></div>`:''}
+  <div class="card"><div class="ch"><div class="ct">🔑 إدارة كلمات المرور</div>
+    <button onclick="if(confirm('مسح جميع كلمات المرور؟')){localStorage.removeItem('${K_PW}');toast('✅ تم');refresh()}" class="rb" style="font-size:11px;padding:4px 11px">🗑️ مسح الكل</button>
+  </div><div style="font-size:12px;color:var(--text2)">كل مستخدم يُطلب منه إنشاء كلمة مرور عند أول دخول</div></div>`;
+}
+
+function tgPerm(userKey,page,checked){
+  const pages=getPG(userKey);
+  const updated=checked?[...new Set([...pages,page])]:pages.filter(p=>p!==page);
+  if(!updated.includes('overview'))updated.unshift('overview');
+  savePG(userKey,updated);if(IS_LIVE)pushPgsFB(userKey,updated);
+  toast(`✅ تم تحديث صلاحيات ${UM[userKey]?.name}`);
+}
+
+// ════ CHARTS ════
+function buildCharts(p){
+  const d=STORE;
+  if(p==='overview'){
+    const rev=d.finance.monthly.map(m=>m.rev),exp=d.finance.monthly.map(m=>m.exp);
+    mkC('cOvRev',{type:'bar',data:{labels:MN,datasets:[{label:'الإيرادات',data:rev,backgroundColor:'rgba(16,185,129,.7)',borderRadius:3},{label:'المنصرفات',data:exp,backgroundColor:'rgba(239,68,68,.5)',borderRadius:3}]},options:{...CD,scales:{x:CD.scales.x,y:{...CD.scales.y,ticks:{...CD.scales.y.ticks,callback:v=>(v/1e6).toFixed(1)+'M'}}}}});
+    const list=d.projects.list||[];
+    const statCounts={'قيد التنفيذ':0,'مكتمل':0,'متأخر':0,'في خطر':0};
+    list.forEach(p=>{if(statCounts[p.status]!==undefined)statCounts[p.status]++});
+    mkC('cOvDonut',{type:'doughnut',data:{labels:Object.keys(statCounts),datasets:[{data:Object.values(statCounts),backgroundColor:['#0ea5e9','#10b981','#ef4444','#f97316'],borderWidth:0,hoverOffset:4}]},options:{cutout:'65%',plugins:{legend:{labels:{color:'#94a3b8',font:{family:'Cairo',size:10}}}},responsive:true,maintainAspectRatio:false}});
+  }
+  if(p==='projects'){
+    const pd=d.projects;
+    mkC('cProjRev',{type:'bar',data:{labels:MN,datasets:[{label:'الإيرادات',data:pd.rev,backgroundColor:'rgba(14,165,233,.7)',borderRadius:3},{label:'المنصرفات',data:pd.exp,backgroundColor:'rgba(239,68,68,.5)',borderRadius:3}]},options:{...CD,scales:{x:CD.scales.x,y:{...CD.scales.y,ticks:{...CD.scales.y.ticks,callback:v=>(v/1e6).toFixed(1)+'M'}}}}});
+    mkC('cProjTgt',{type:'bar',data:{labels:MN,datasets:[{label:'المستهدف',data:pd.tgt,backgroundColor:'rgba(100,116,139,.25)',borderRadius:3},{label:'الفعلي',data:pd.rev,backgroundColor:'rgba(16,185,129,.7)',borderRadius:3}]},options:{...CD,scales:{x:CD.scales.x,y:{...CD.scales.y,ticks:{...CD.scales.y.ticks,callback:v=>(v/1e6).toFixed(1)+'M'}}}}});
+  }
+  if(p==='maintenance'){
+    const monthly=d.maintenance.monthly||[];
+    mkC('cMaintBar',{type:'bar',data:{labels:monthly.map(m=>m.m.slice(0,3)),datasets:[{label:'البلاغات',data:monthly.map(m=>m.tickets),backgroundColor:'rgba(239,68,68,.6)',borderRadius:3},{label:'المغلقة',data:monthly.map(m=>m.closed),backgroundColor:'rgba(16,185,129,.6)',borderRadius:3}]},options:{...CD}});
+    mkC('cMaintLine',{type:'line',data:{labels:monthly.map(m=>m.m.slice(0,3)),datasets:[{label:'وقت الاستجابة (س)',data:monthly.map(m=>m.response),borderColor:'#f59e0b',backgroundColor:'rgba(245,158,11,.1)',tension:.4,fill:true,yAxisID:'y'},{label:'رضا العملاء',data:monthly.map(m=>m.csat*100),borderColor:'#10b981',backgroundColor:'transparent',tension:.4,yAxisID:'y1'}]},options:{...CD,scales:{x:CD.scales.x,y:{...CD.scales.y,type:'linear',position:'right'},y1:{...CD.scales.y,type:'linear',position:'left'}}}});
+  }
+  if(p==='sales'){
+    const sd=d.sales;
+    mkC('cSalesDonut',{type:'doughnut',data:{labels:['معتمدة','قيد التفاوض','مُرسَلة','مرفوضة'],datasets:[{data:[sd.approved_value,sd.negotiating_value,sd.sent_value,sd.rejected_value],backgroundColor:['#10b981','#0ea5e9','#f59e0b','#ef4444'],borderWidth:0,hoverOffset:4}]},options:{cutout:'60%',plugins:{legend:{labels:{color:'#94a3b8',font:{family:'Cairo',size:10}}}},responsive:true,maintainAspectRatio:false}});
+  }
+  if(p==='safety'){
+    const monthly=d.safety.monthly||[];
+    mkC('cSafetyBar',{type:'bar',data:{labels:monthly.map(m=>m.m.slice(0,3)),datasets:[{label:'ساعات العمل',data:monthly.map(m=>m.hours),backgroundColor:'rgba(14,165,233,.6)',borderRadius:3,yAxisID:'y'},{label:'الحوادث',data:monthly.map(m=>m.incidents),backgroundColor:'rgba(239,68,68,.7)',borderRadius:3,yAxisID:'y1'}]},options:{...CD,scales:{x:CD.scales.x,y:{...CD.scales.y,type:'linear',position:'right'},y1:{...CD.scales.y,type:'linear',position:'left',max:3}}}});
+    mkC('cSafetyLine',{type:'line',data:{labels:monthly.map(m=>m.m.slice(0,3)),datasets:[{label:'الدفاع المدني %',data:monthly.map(m=>m.cd*100),borderColor:'#10b981',backgroundColor:'rgba(16,185,129,.1)',tension:.4,fill:true,pointRadius:4,pointBackgroundColor:'#10b981'}]},options:{...CD,plugins:{...CD.plugins,legend:{display:false}},scales:{x:CD.scales.x,y:{...CD.scales.y,min:90,max:101,ticks:{...CD.scales.y.ticks,callback:v=>v+'%'}}}}});
+  }
+  if(p==='finance'){
+    var fc=FINANCE_COLLECTION;
+    mkC('cFinCollect',{type:'bar',data:{labels:MN,datasets:[
+      {label:'محصّل فعلياً',data:fc.monthly_collected,backgroundColor:'rgba(16,185,129,.7)',borderRadius:3},
+      {label:'معتمد غير محصّل',data:fc.monthly_approved,backgroundColor:'rgba(14,165,233,.5)',borderRadius:3},
+      {label:'غير معتمد',data:fc.monthly_uncollected,backgroundColor:'rgba(249,115,22,.4)',borderRadius:3},
+    ]},options:{...CD,scales:{x:CD.scales.x,y:{...CD.scales.y,ticks:{...CD.scales.y.ticks,callback:function(v){return(v/1e6).toFixed(1)+'M'}}}}}});
+    const monthly=d.finance.monthly||[];
+    mkC('cFinBar',{type:'bar',data:{labels:monthly.map(m=>m.m.slice(0,3)),datasets:[{label:'الإيرادات',data:monthly.map(m=>m.rev),backgroundColor:'rgba(16,185,129,.7)',borderRadius:3},{label:'المنصرفات',data:monthly.map(m=>m.exp),backgroundColor:'rgba(239,68,68,.6)',borderRadius:3},{label:'صافي التدفق',data:monthly.map(m=>m.net),backgroundColor:'rgba(245,158,11,.5)',borderRadius:3}]},options:{...CD,scales:{x:CD.scales.x,y:{...CD.scales.y,ticks:{...CD.scales.y.ticks,callback:v=>(v/1e6).toFixed(1)+'M'}}}}});
+    mkC('cFinMargin',{type:'line',data:{labels:monthly.map(m=>m.m.slice(0,3)),datasets:[{label:'هامش الربح %',data:monthly.map(m=>m.margin*100),borderColor:'#f59e0b',backgroundColor:'rgba(245,158,11,.1)',tension:.4,fill:true,pointRadius:4,pointBackgroundColor:'#f59e0b'},{label:'هدف 20%',data:Array(12).fill(20),borderColor:'#ef4444',borderDash:[4,4],pointRadius:0}]},options:{...CD,plugins:{...CD.plugins,legend:{labels:{color:'#94a3b8',font:{family:'Cairo',size:10}}}},scales:{x:CD.scales.x,y:{...CD.scales.y,ticks:{...CD.scales.y.ticks,callback:v=>v+'%'}}}}});
+  }
+  if(p==='hr'){
+    var empsD=HR_DEFAULTS_EXTRA.employees_detail;
+    var natC={};
+    empsD.forEach(function(e){natC[e.nationality]=(natC[e.nationality]||0)+1;});
+    var natE=Object.entries(natC).sort(function(a,b){return b[1]-a[1];});
+    mkC('cHRNat',{type:'doughnut',data:{labels:natE.map(function(e){return e[0];}),datasets:[{data:natE.map(function(e){return e[1];}),backgroundColor:['#0ea5e9','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#f97316'],borderWidth:0,hoverOffset:4}]},options:{cutout:'60%',plugins:{legend:{labels:{color:'#94a3b8',font:{family:'Cairo',size:10}}}},responsive:true,maintainAspectRatio:false}});
+    const ds=d.hr.dept_summary||[],monthly=d.hr.monthly||[];
+    mkC('cHRDept',{type:'bar',data:{labels:ds.map(r=>r.dept.replace('الموارد البشرية','HR')),datasets:[{label:'عدد الموظفين',data:ds.map(r=>r.count),backgroundColor:'rgba(14,165,233,.7)',borderRadius:3},{label:'ساعات التدريب',data:ds.map(r=>r.total_training),backgroundColor:'rgba(139,92,246,.5)',borderRadius:3}]},options:{...CD}});
+    mkC('cHRMonth',{type:'bar',data:{labels:monthly.map(m=>m.m.slice(0,3)),datasets:[{label:'تعيينات',data:monthly.map(m=>m.hired),backgroundColor:'rgba(16,185,129,.7)',borderRadius:3},{label:'استقالات',data:monthly.map(m=>m.resigned),backgroundColor:'rgba(239,68,68,.6)',borderRadius:3}]},options:{...CD}});
+  }
+}
+
+// ════ EXPORT ════
+function doExport(){
+  toast('⏳ جاري التصدير...',true);
+  setTimeout(()=>{
+    const d=STORE;
+    const rows=[
+      ['📊 تقرير ملخص — رؤية متميزة'],[''],
+      ['المؤشر','القيمة'],
+      ['إجمالي الإيرادات 2026',d.finance.total_revenue],
+      ['إجمالي المنصرفات',d.finance.total_expenses],
+      ['صافي الربح',d.finance.total_revenue-d.finance.total_expenses],
+      ['هامش الربح',(d.finance.gross_margin*100).toFixed(1)+'%'],
+      ['إجمالي المشاريع',(d.projects.list||[]).length],
+      ['مشاريع متأخرة',(d.projects.list||[]).filter(p=>p.status==='متأخر').length],
+      ['رضا العملاء CSAT',(d.safety.csat*100).toFixed(1)+'%'],
+      ['ساعات بلا إصابات',d.safety.hours],
+      ['إجمالي الموظفين',d.hr.total],
+      [''],['المشاريع التفصيلية'],
+      ['#','الاسم','العميل','القيمة','التكلفة','الإنجاز','الحالة','CPI','SPI'],
+      ...(d.projects.list||[]).map(p=>[p.id,p.name,p.client,p.value,p.cost||'—',Math.round((p.actual_pct||0)*100)+'%',p.status,p.cpi?.toFixed(2)||'—',p.spi?.toFixed(2)||'—']),
+    ];
+    const csv=rows.map(r=>r.map(v=>`"${v}"`).join(',')).join('\n');
+    const a=document.createElement('a');
+    a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+    a.download='royah_report_'+new Date().toISOString().slice(0,10)+'.csv';
+    a.click();
+    toast('✅ تم التصدير بنجاح');
+  },300);
+}
+
+
+const S_OPTS=["قيد التنفيذ","متأخر","في خطر","مكتمل","تحت الإجراء"];
+const R_OPTS=["منخفض","متوسط","عالٍ"];
+const RAT_OPTS=["ممتاز (5)","جيد جداً (4)","جيد (3)","مقبول (2)"];
+const SALE_S=["عرض معتمد","قيد التفاوض","مُرسَل","مرفوض"];
+const MAINT_S=["نشط","مجدد","منتهي"];
+const MAINT_R=["ممتاز","جيد","مقبول"];
+function eBtn(f,dept,id,val,type,opts){
+  var o=opts?JSON.stringify(opts):"null";
+  var v=String(val).replace(/"/g,"&quot;");
+  return '<button class="ebtn" onclick=\'editCell(this,"'+dept+'","'+id+'","'+f+'","'+v+'","'+type+'",'+o+')\'>&#x270F;&#xFE0F;</button>';
+}
+function editCell(btn,dept,rowId,field,curVal,type,opts){
+  var td=btn.closest("td");if(!td)return;
+  var orig=td.innerHTML,input;
+  if(type==="select"&&opts){
+    input=document.createElement("select");input.className="edit-sel";
+    opts.forEach(function(o){var op=document.createElement("option");op.value=o;op.textContent=o;if(String(o)===String(curVal))op.selected=true;input.appendChild(op);});
+  }else{
+    input=document.createElement("input");input.className="edit-inp";
+    input.type=type==="number"?"number":"text";input.value=curVal||"";
+    if(type==="number")input.step="any";
+  }
+  td.innerHTML="";td.appendChild(input);input.focus();
+  if(type!=="select")try{input.select();}catch(e){}
+  function save(){var v=type==="number"?(parseFloat(input.value)||0):input.value.trim();doSaveEdit(dept,rowId,field,v,orig,td);}
+  input.addEventListener("blur",save);
+  input.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();save();}if(e.key==="Escape"){td.innerHTML=orig;}});
+}
+function doSaveEdit(dept,rowId,field,val,origHTML,td){
+  var saved=false;
+  if(dept==="projects"){
+    var list=STORE.projects.list||[];var idx=list.findIndex(function(p){return p.id==rowId;});
+    if(idx>=0){
+      if(field==="actual_pct"||field==="planned_pct")list[idx][field]=val/100;else list[idx][field]=val;
+      var p=list[idx];
+      if(p.cost&&p.value&&p.actual_pct>0)p.cpi=parseFloat((p.value*p.actual_pct/p.cost).toFixed(4));
+      if(p.planned_pct>0)p.spi=parseFloat((p.actual_pct/p.planned_pct).toFixed(4));
+      STORE.projects._updated=new Date().toLocaleString("ar-SA");STORE.projects._updatedBy=(UM[CU]&&UM[CU].name)||"—";
+      recalcProj();if(IS_LIVE)pushFB("projects");else toast("✅ تم");saved=true;
+    }
+  }else if(dept==="maintenance"){
+    var cs=STORE.maintenance.contracts||[];var idx=parseInt(rowId);
+    if(idx>=0&&idx<cs.length){
+      if(["value","response","tickets"].indexOf(field)>=0)cs[idx][field]=parseFloat(val)||0;
+      else if(field==="ppm")cs[idx][field]=val/100;else cs[idx][field]=val;
+      STORE.maintenance._updated=new Date().toLocaleString("ar-SA");STORE.maintenance._updatedBy=(UM[CU]&&UM[CU].name)||"—";
+      if(IS_LIVE)pushFB("maintenance");saved=true;
+    }
+  }else if(dept==="sales"){
+    var pl=STORE.sales.pipeline||[];var idx=pl.findIndex(function(p){return p.id==rowId;});
+    if(idx>=0){
+      if(field==="prob")pl[idx][field]=val/100;else if(field==="value")pl[idx][field]=parseFloat(val)||0;else pl[idx][field]=val;
+      STORE.sales._updated=new Date().toLocaleString("ar-SA");STORE.sales._updatedBy=(UM[CU]&&UM[CU].name)||"—";
+      if(IS_LIVE)pushFB("sales");saved=true;
+    }
+  }else if(dept==="safety"){
+    var mo=STORE.safety.monthly||[];var idx=parseInt(rowId);
+    if(idx>=0&&idx<mo.length){
+      if(field==="cd")mo[idx][field]=val/100;else mo[idx][field]=parseFloat(val)||0;
+      STORE.safety._updated=new Date().toLocaleString("ar-SA");STORE.safety._updatedBy=(UM[CU]&&UM[CU].name)||"—";
+      if(IS_LIVE)pushFB("safety");saved=true;
+    }
+  }else if(dept==="finance"){
+    var mo=STORE.finance.monthly||[];var idx=parseInt(rowId);
+    if(idx>=0&&idx<mo.length){
+      mo[idx][field]=parseFloat(val)||0;var m=mo[idx];
+      m.net=(m.rev||0)-(m.exp||0);m.margin=m.rev>0?m.net/m.rev:0;
+      STORE.finance.total_revenue=mo.reduce(function(s,x){return s+(x.rev||0);},0);
+      STORE.finance.total_expenses=mo.reduce(function(s,x){return s+(x.exp||0);},0);
+      STORE.finance.gross_margin=STORE.finance.total_revenue>0?(STORE.finance.total_revenue-STORE.finance.total_expenses)/STORE.finance.total_revenue:0;
+      STORE.finance._updated=new Date().toLocaleString("ar-SA");STORE.finance._updatedBy=(UM[CU]&&UM[CU].name)||"—";
+      if(IS_LIVE)pushFB("finance");saved=true;
+    }
+  }else if(dept==="hr"){
+    var emps=STORE.hr.employees||[];var idx=emps.findIndex(function(e){return e.id==rowId;});
+    if(idx>=0){
+      if(field==="attendance")emps[idx][field]=val/100;
+      else if(field==="training"||field==="warnings")emps[idx][field]=parseInt(val)||0;
+      else emps[idx][field]=val;
+      STORE.hr._updated=new Date().toLocaleString("ar-SA");STORE.hr._updatedBy=(UM[CU]&&UM[CU].name)||"—";
+      if(IS_LIVE)pushFB("hr");saved=true;
+    }
+  }
+  if(saved){toast("✏️ تم الحفظ");refresh();}else{td.innerHTML=origHTML;}
+}
+function recalcProj(){
+  var list=STORE.projects.list||[];
+  STORE.projects.inprogress=list.filter(function(p){return p.status==="قيد التنفيذ";}).length;
+  STORE.projects.done=list.filter(function(p){return p.status==="مكتمل";}).length;
+  STORE.projects.delayed=list.filter(function(p){return p.status==="متأخر";}).length;
+  STORE.projects.in_risk=list.filter(function(p){return p.status==="في خطر";}).length;
+  STORE.projects.portfolio_value=list.reduce(function(s,p){return s+(p.value||0);},0);
+}
+
+
+function openProfileModal(){
+  var p = getProfile(CU)||{};
+  var u = UM[CU]||{};
+  document.getElementById('profileContent').innerHTML = 
+    '<div class="user-profile"><div class="user-avatar-lg" style="background:'+(u.color||'var(--accent)')+'">'+u.icon+'</div>'
+    +'<div style="flex:1"><div style="font-size:13px;font-weight:800">'+u.name+'</div><div style="font-size:11px;color:var(--text3)">'+CU+'</div></div></div>'
+    +'<div class="fg"><label class="il">الاسم المعروض</label><input class="if" id="pf-name" value="'+(p.displayName||u.name||'')+'"></div>'
+    +'<div class="fg"><label class="il">البريد الإلكتروني (لاستعادة كلمة المرور)</label><input class="if" id="pf-email" type="email" value="'+(p.email||'')+'" placeholder="example@company.com"></div>'
+    +'<hr style="border:none;border-top:1px solid var(--border);margin:12px 0">'
+    +'<div class="fg"><label class="il">تغيير كلمة المرور</label>'
+    +'<input class="if" id="pf-pw" type="password" placeholder="اترك فارغاً إن لم ترد التغيير"></div>';
+  document.getElementById('profileModal').classList.add('open');
+}
+function saveUserProfile(){
+  var name = document.getElementById('pf-name').value.trim();
+  var email = document.getElementById('pf-email').value.trim();
+  var pw = document.getElementById('pf-pw').value;
+  saveProfile(CU, {displayName:name, email:email});
+  if(pw && pw.length>=6) { sPW(CU,pw); }
+  document.getElementById('profileModal').classList.remove('open');
+  toast('✅ تم حفظ الملف الشخصي');
+  document.getElementById('hn').textContent = name||UM[CU].name;
+  document.getElementById('hr-r').textContent = email||UM[CU].role;
+}
+
+</script>
+</body>
+</html>
